@@ -14,7 +14,7 @@ export function AnswerInput({
   lang: "es" | "en";
   azure: boolean;
   expected: string; // only logged, to debug recognition
-  onSubmit: (answer: string) => void;
+  onSubmit: (answer: string, spoken: boolean) => void;
   onGiveUp: () => void;
 }) {
   const [value, setValue] = useState("");
@@ -39,7 +39,7 @@ export function AnswerInput({
     setPhase("idle");
     if (!text) return setError("Didn't catch that – try again or type it.");
     setValue(text);
-    onSubmit(text);
+    onSubmit(text, true);
   };
 
   const record = async () => {
@@ -60,7 +60,7 @@ export function AnswerInput({
         className="flex gap-2"
         onSubmit={(e) => {
           e.preventDefault();
-          if (value.trim()) onSubmit(value);
+          if (value.trim()) onSubmit(value, false);
         }}
       >
         <input
@@ -90,7 +90,7 @@ export function AnswerInput({
         <button className="btn-secondary" onClick={onGiveUp}>
           Show me
         </button>
-        <button className="btn-primary py-2.5 text-base" disabled={!value.trim()} onClick={() => onSubmit(value)}>
+        <button className="btn-primary py-2.5 text-base" disabled={!value.trim()} onClick={() => onSubmit(value, false)}>
           Check
         </button>
       </div>

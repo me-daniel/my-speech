@@ -177,7 +177,23 @@ export function getDb(): DatabaseSync {
   db.exec("PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;");
   db.exec(SCHEMA);
   seedIfEmpty(db);
+  syncSeedContent(db);
   return db;
+}
+
+// Content fixes in seed.json (English wording, examples, notes) reach an existing database; progress is untouched.
+function syncSeedContent(d: DatabaseSync) {
+  const update = d.prepare(
+    `UPDATE items SET en = ?, example_es = ?, notes = ?
+     WHERE id = ? AND (en IS NOT ? OR example_es IS NOT ? OR notes IS NOT ?)`,
+  );
+  let changed = 0;
+  d.exec("BEGIN");
+  for (const it of seed.items as Item[]) {
+    changed += Number(update.run(it.en, it.example_es, it.notes, it.id, it.en, it.example_es, it.notes).changes);
+  }
+  d.exec("COMMIT");
+  if (changed) console.log(`[db] updated ${changed} items from seed.json`);
 }
 
 function seedIfEmpty(d: DatabaseSync) {

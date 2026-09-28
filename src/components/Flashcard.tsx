@@ -40,6 +40,9 @@ export function Flashcard({
   const [revealed, setRevealed] = useState(false);
   const [result, setResult] = useState<Result>(null);
   const [judged, setJudged] = useState<Judged>(null);
+  // Reviews get one more try after a wrong answer (misheard, or just a slip) before the answer is shown.
+  const [firstTry, setFirstTry] = useState<{ answer: string; spoken: boolean } | null>(null);
+  const [checking, setChecking] = useState(false);
   const say = speakable(item.es);
 
   useEffect(() => {
@@ -48,16 +51,30 @@ export function Flashcard({
 
   const expected = esFirst ? item.en ?? "" : item.es;
 
-  const reveal = (r: Result) => {
+  const reveal = (r: Result, alreadyJudged: Judged = null) => {
     setResult(r);
     setRevealed(true);
     if (!esFirst) void playSpanish(say, item.region);
-    if (r?.verdict === "wrong") void askJudge(r.answer);
+    if (alreadyJudged) setJudged(alreadyJudged);
+    else if (r?.verdict === "wrong") {
+      setJudged("pending");
+      void askJudge(r.answer).then(setJudged);
+    }
+  };
+
+  const submit = async (answer: string, spoken: boolean) => {
+    const verdict = checkAnswer(answer, expected, esFirst ? "en" : "es");
+    if (verdict !== "wrong" || isNew || firstTry) return reveal({ answer, verdict });
+    // First wrong answer on a review: a synonym still counts; otherwise one more try, answer still hidden.
+    setChecking(true);
+    const j = await askJudge(answer);
+    setChecking(false);
+    if (j?.verdict === "correct") return reveal({ answer, verdict }, j);
+    setFirstTry({ answer, spoken });
   };
 
   // The rules are literal; a model decides whether a "wrong" answer is really a synonym or a near miss.
-  const askJudge = async (answer: string) => {
-    setJudged("pending");
+  const askJudge = async (answer: string): Promise<{ verdict: JudgeVerdict; why: string } | null> => {
     const res = await fetch("/api/judge", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -69,11 +86,13 @@ export function Flashcard({
         answer,
       }),
     }).catch(() => null);
-    setJudged(res?.ok ? await res.json() : null);
+    return res?.ok ? await res.json() : null;
   };
 
-  const suggested: Grade =
+  const base: Grade =
     judged && judged !== "pending" ? GRADE_FOR[judged.verdict] : !result || result.verdict === "wrong" ? "again" : "good";
+  // Right only on the second try → suggest "Hard".
+  const suggested: Grade = firstTry && base === "good" ? "hard" : base;
 
   return (
     <div className="flex flex-1 flex-col gap-6">
@@ -99,15 +118,27 @@ export function Flashcard({
         )}
       </div>
       <div className="mt-auto">
-        {!revealed ? (
-          <AnswerInput
-            key={item.id + type}
-            lang={esFirst ? "en" : "es"}
-            azure={azure}
-            expected={esFirst ? item.en ?? "" : item.es}
-            onSubmit={(answer) => reveal({ answer, verdict: checkAnswer(answer, esFirst ? item.en ?? "" : item.es, esFirst ? "en" : "es") })}
-            onGiveUp={() => reveal(null)}
-          />
+        {!revealed && checking ? (
+          <p className="animate-pulse text-center text-muted">Checking your answer…</p>
+        ) : !revealed ? (
+          <div className="space-y-3">
+            {firstTry && (
+              <p className="text-center text-sm">
+                <span className="font-semibold text-warn">Not quite – try once more.</span>{" "}
+                <span className="text-muted">
+                  {firstTry.spoken ? "I heard" : "You wrote"}: “{firstTry.answer}”
+                </span>
+              </p>
+            )}
+            <AnswerInput
+              key={`${item.id}-${type}-${firstTry ? 2 : 1}`}
+              lang={esFirst ? "en" : "es"}
+              azure={azure}
+              expected={expected}
+              onSubmit={(answer, spoken) => void submit(answer, spoken)}
+              onGiveUp={() => reveal(firstTry ? { answer: firstTry.answer, verdict: "wrong" } : null)}
+            />
+          </div>
         ) : isNew ? (
           <button className="btn-primary w-full" onClick={() => onDone("good")}>
             🎙️ Say it

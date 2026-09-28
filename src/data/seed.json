@@ -3771,7 +3771,7 @@
     {
       "id": "es",
       "es": "es",
-      "en": "is",
+      "en": "he/she/it is (identity: who or what)",
       "example_es": null,
       "topic": "known",
       "known": true,
@@ -4227,7 +4227,7 @@
     {
       "id": "soy",
       "es": "soy",
-      "en": "I am",
+      "en": "I am (identity: who or what)",
       "example_es": null,
       "topic": "known",
       "known": true,
@@ -4455,7 +4455,7 @@
     {
       "id": "soy-eres-es",
       "es": "soy / eres / es",
-      "en": "I am / you are / he/she is",
+      "en": "I am / you are / he/she is (identity: who or what, where from)",
       "example_es": null,
       "topic": "unit_1",
       "known": false,
@@ -4467,7 +4467,7 @@
     {
       "id": "estoy-estas",
       "es": "estoy / estás",
-      "en": "I am / you are (state, place)",
+      "en": "I am / you are (state or place: how, where)",
       "example_es": null,
       "topic": "unit_1",
       "known": false,

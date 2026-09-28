@@ -17,7 +17,8 @@ Reply in exactly two lines:
 VERDICT: correct | close | wrong
 WHY: one short sentence (max 25 words) addressed to him ("you"). For close/wrong, say what to use instead and why.
 
-correct = an acceptable answer: a synonym, common Mexican slang, extra subject pronouns, or a different valid wording.
+correct = an acceptable answer: a synonym, common Mexican slang, extra subject pronouns, or a different valid wording. If the expected answer lists several forms ("a / b / c"), any one of them is enough.
+The English card may say which meaning it wants, e.g. "(identity…)" = ser, "(state or place…)" = estar; judge by that.
 close = the right idea with one specific mistake: ser instead of estar (or the reverse), wrong verb form, wrong gender/article, a missing or extra word, a misspelling.
 wrong = a different meaning.`;
 
