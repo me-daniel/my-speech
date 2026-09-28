@@ -1,0 +1,82 @@
+export type Region = "neutral" | "MX" | "CO";
+
+export interface Item {
+  id: string;
+  es: string;
+  en: string | null;
+  example_es: string | null;
+  topic: string;
+  known: boolean;
+  is_chunk: boolean;
+  region: Region;
+  mx_equivalent: string | null;
+  notes: string | null;
+}
+
+export interface Unit {
+  number: number;
+  title: string;
+  goal: string | null;
+  week: number;
+  item_ids: string[];
+  milestone_roleplay: string | null;
+}
+
+export interface CoursePlan {
+  version: number;
+  current_unit: number;
+  units: Unit[];
+  week3_roleplays: string[];
+}
+
+export type ExerciseType = "flashcard_es_en" | "flashcard_en_es" | "listen_repeat";
+
+export interface Exercise {
+  type: ExerciseType;
+  item: Item;
+  isNew: boolean;
+  useExample?: boolean; // speak the example sentence instead of the bare word
+  sayText?: string | null; // planner-written Spanish to speak instead of the item
+  hint?: string | null;
+}
+
+export interface Lesson {
+  sessionId: number;
+  unit: { number: number; title: string; goal: string | null };
+  exercises: Exercise[];
+  counts: { review: number; new: number };
+  focus: string | null;
+  plannedBy: "ai" | "rules";
+}
+
+export type Grade = "again" | "hard" | "good" | "easy";
+
+export interface PhonemeScore {
+  phoneme: string; // IPA
+  letters?: string; // spelling that produced it, e.g. "ll"
+  score: number;
+}
+
+export interface WordScore {
+  word: string;
+  score: number;
+  errorType: string; // None | Mispronunciation | Omission | Insertion | ...
+  phonemes: PhonemeScore[];
+}
+
+export interface PronunciationResult {
+  recognized: string;
+  pronScore: number;
+  accuracy: number;
+  fluency: number;
+  completeness: number;
+  words: WordScore[];
+}
+
+export interface AttemptInput {
+  sessionId: number;
+  itemId: string;
+  exercise: ExerciseType;
+  grade: Grade;
+  pron?: PronunciationResult | null;
+}

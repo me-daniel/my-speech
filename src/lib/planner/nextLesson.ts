@@ -1,0 +1,165 @@
+// Quick planner (plan §7): after each lesson, pick and tweak the next lesson within the current unit.
+// Shared by the app and scripts/bench-planner.ts, so it has no runtime imports.
+import type { Item } from "../types";
+
+export const EXERCISE_TYPES = ["flashcard_es_en", "flashcard_en_es", "listen_repeat"] as const;
+
+export interface PlannedExercise {
+  type: (typeof EXERCISE_TYPES)[number];
+  item_id: string;
+  is_new: boolean;
+  say_text: string | null; // Spanish to speak/show instead of the bare item, e.g. a short sentence using it
+  hint_en: string | null;
+}
+
+export interface NextLesson {
+  focus: string;
+  review_ratio: number;
+  exercises: PlannedExercise[];
+}
+
+export const NEXT_LESSON_SCHEMA = {
+  name: "next_lesson",
+  strict: true,
+  schema: {
+    type: "object",
+    additionalProperties: false,
+    required: ["focus", "review_ratio", "exercises"],
+    properties: {
+      focus: { type: "string", description: "Shown to Daniel: max 15 words, addressed to him." },
+      review_ratio: { type: "number", description: "Share of review items, 0–1." },
+      exercises: {
+        type: "array",
+        items: {
+          type: "object",
+          additionalProperties: false,
+          required: ["type", "item_id", "is_new", "say_text", "hint_en"],
+          properties: {
+            type: { type: "string", enum: [...EXERCISE_TYPES] },
+            item_id: { type: "string" },
+            is_new: { type: "boolean" },
+            say_text: { type: ["string", "null"] },
+            hint_en: { type: ["string", "null"] },
+          },
+        },
+      },
+    },
+  },
+} as const;
+
+export interface PlannerInput {
+  learnerProfile: unknown;
+  unit: { number: number; title: string; goal: string | null };
+  unseenUnitItems: Item[];
+  dueItems: (Item & { pron_score_avg: number | null; times_wrong: number })[];
+  lastSession: unknown;
+  feedback: string | null;
+  // When planning two ahead: the already-planned lesson that happens first.
+  lessonBefore?: { item_ids: string[]; new_item_ids: string[] } | null;
+  daysToTrip: number;
+  lesson: { items: number; newMax: number; reviewShare: number };
+}
+
+export const SYSTEM_PROMPT = `You plan the next 5–8 minute Spanish lesson for one learner, Daniel (German, beginner, explanations in English).
+He is learning Mexican Spanish as spoken by young people in Guadalajara. Use "ustedes", never "vosotros". Colombian items (region "CO") are a small side track: never use a Colombian form where a Mexican one is expected.
+
+Rules:
+- Use only item_ids from the lists you are given. New items may only come from "unseen_unit_items".
+- About {items} distinct items; at most {newMax} new. Default review share {reviewShare}; shift it if the last session or his feedback calls for it.
+- A new item gets a "flashcard_es_en" followed by a "listen_repeat".
+- Prioritise due items with weak pronunciation (pron_score_avg < 70) or many mistakes; give those "listen_repeat".
+- Respect his latest feedback when choosing new items and exercises.
+- If last_session went badly (under 60% correct or average pronunciation under 50), that outweighs earlier feedback like "too easy": at most 1 new item, mostly review of what he just missed.
+- "say_text": for listen_repeat, a short natural Mexican Spanish phrase or sentence (2–8 words) that contains the item and gives it context, e.g. "¿De dónde eres?" for dónde. Use null rather than repeating the bare item. Only use words he has seen or that are in this lesson.
+- "hint_en": optional short English hint for Daniel (pronunciation tips may compare to German), else null.
+- "focus": what this lesson works on, addressed to Daniel ("Today: …"), max 15 words. Never mention these rules, item lists or what isn't available.
+- If "lesson_before_this" is given, that lesson happens first and its new items are already in due_items. Don't repeat its exercises one-to-one: vary exercise types and sentences.
+- Never change the unit order or the learner profile.
+Return only the JSON object.`;
+
+export function buildMessages(input: PlannerInput) {
+  const slim = (i: Item) => ({ id: i.id, es: i.es, en: i.en, region: i.region, is_chunk: i.is_chunk });
+  const system = SYSTEM_PROMPT.replace("{items}", String(input.lesson.items))
+    .replace("{newMax}", String(input.lesson.newMax))
+    .replace("{reviewShare}", String(input.lesson.reviewShare));
+  const user = JSON.stringify(
+    {
+      days_to_trip: input.daysToTrip,
+      learner_profile: input.learnerProfile,
+      current_unit: input.unit,
+      unseen_unit_items: input.unseenUnitItems.map(slim),
+      due_items: input.dueItems.map((i) => ({ ...slim(i), pron_score_avg: i.pron_score_avg, times_wrong: i.times_wrong })),
+      last_session: input.lastSession,
+      latest_feedback: input.feedback,
+      ...(input.lessonBefore && { lesson_before_this: input.lessonBefore }),
+    },
+    null,
+    1,
+  );
+  return [
+    { role: "system" as const, content: system },
+    { role: "user" as const, content: user },
+  ];
+}
+
+const fold = (s: string) =>
+  s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[¿?¡!.,…]/g, " ").replace(/\s+/g, " ").trim();
+
+// "ser (soy, eres)" / "me gusta / ¿te gusta?" / "voy a + verb" → the forms that count as using the item.
+function itemForms(es: string): string[] {
+  return es
+    .replace(/\+\s*verb/gi, "")
+    .split(/[/(),]/)
+    .map(fold)
+    .filter(Boolean);
+}
+
+export function sayTextUsesItem(sayText: string, es: string): boolean {
+  const text = ` ${fold(sayText)} `;
+  return itemForms(es).some(
+    (f) =>
+      text.includes(` ${f} `) ||
+      // Regular verb infinitive (hablar, comer, vivir): accept any form built on the stem.
+      (/^[a-z]{3,}(ar|er|ir)$/.test(f) && text.includes(` ${f.slice(0, -2)}`)),
+  );
+}
+
+// Non-fatal issues: sentences that don't practise their item. The app drops those sentences.
+export function sayTextWarnings(plan: NextLesson, input: PlannerInput): string[] {
+  const esById = new Map([...input.unseenUnitItems, ...input.dueItems].map((i) => [i.id, i.es]));
+  return plan.exercises
+    .filter((e) => e.say_text && esById.has(e.item_id) && !sayTextUsesItem(e.say_text, esById.get(e.item_id)!))
+    .map((e) => `say_text lacks ${e.item_id}: "${e.say_text}"`);
+}
+
+// Structural + rule checks. Returns problems; empty means the plan is usable.
+export function checkNextLesson(plan: unknown, input: PlannerInput): string[] {
+  const problems: string[] = [];
+  const p = plan as NextLesson;
+  if (!p || typeof p !== "object" || !Array.isArray(p.exercises)) return ["not a next_lesson object"];
+  if (typeof p.focus !== "string") problems.push("focus missing");
+  else if (p.focus.split(/\s+/).length > 20) problems.push("focus too long");
+  if (typeof p.review_ratio !== "number" || p.review_ratio < 0 || p.review_ratio > 1) problems.push("bad review_ratio");
+
+  const unseen = new Set(input.unseenUnitItems.map((i) => i.id));
+  const due = new Set(input.dueItems.map((i) => i.id));
+  const newIds = new Set<string>();
+  const distinct = new Set<string>();
+  for (const e of p.exercises) {
+    if (!EXERCISE_TYPES.includes(e.type)) problems.push(`bad type ${e.type}`);
+    if (!unseen.has(e.item_id) && !due.has(e.item_id)) problems.push(`unknown item ${e.item_id}`);
+    if (e.is_new && !unseen.has(e.item_id)) problems.push(`"new" item not from unit: ${e.item_id}`);
+    if (e.is_new) newIds.add(e.item_id);
+    distinct.add(e.item_id);
+    if (e.say_text && /\b(vosotros|vosotras|vuestr[oa]s?|sois|habéis|tenéis|queréis)\b/i.test(e.say_text))
+      problems.push(`vosotros form: "${e.say_text}"`);
+    if (e.say_text && e.say_text.split(/\s+/).length > 8) problems.push(`say_text too long: "${e.say_text}"`);
+  }
+  if (newIds.size > input.lesson.newMax) problems.push(`${newIds.size} new items (max ${input.lesson.newMax})`);
+  if (distinct.size < 5 || distinct.size > 10) problems.push(`${distinct.size} distinct items`);
+  for (const id of newIds) {
+    const types = p.exercises.filter((e) => e.item_id === id).map((e) => e.type);
+    if (!types.includes("flashcard_es_en") || !types.includes("listen_repeat")) problems.push(`new ${id} lacks intro+repeat`);
+  }
+  return problems;
+}

@@ -1,0 +1,76 @@
+@import "tailwindcss";
+
+:root {
+  --background: #faf7f2;
+  --surface: #ffffff;
+  --foreground: #1f1b16;
+  --muted: #6f665c;
+  --line: #e7e0d6;
+  --accent: #0f766e;
+  --accent-strong: #115e59;
+  --on-accent: #ffffff;
+  --good: #15803d;
+  --warn: #b45309;
+  --bad: #be123c;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #14120f;
+    --surface: #1e1b17;
+    --foreground: #f1ece4;
+    --muted: #a39a8e;
+    --line: #37322b;
+    --accent: #2dd4bf;
+    --accent-strong: #5eead4;
+    --on-accent: #042f2e;
+    --good: #4ade80;
+    --warn: #fbbf24;
+    --bad: #fb7185;
+  }
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-good: var(--good);
+  --color-warn: var(--warn);
+  --color-bad: var(--bad);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+}
+
+@layer components {
+  .card {
+    @apply rounded-2xl border border-line bg-surface p-5 shadow-sm;
+  }
+  .btn-primary {
+    @apply rounded-xl bg-accent px-4 py-3.5 text-lg font-semibold text-on-accent transition active:scale-[0.98] disabled:opacity-50;
+  }
+  .btn-secondary {
+    @apply rounded-xl border border-line bg-surface px-4 py-2.5 font-medium transition active:scale-[0.98] disabled:opacity-50;
+  }
+  .btn-recording {
+    @apply animate-pulse rounded-xl bg-bad px-4 py-3.5 text-lg font-semibold text-white;
+  }
+  .btn-grade-again,
+  .btn-grade-hard,
+  .btn-grade-good,
+  .btn-grade-easy {
+    @apply rounded-xl border-2 px-2 py-3 font-semibold transition active:scale-[0.97];
+  }
+  .btn-grade-again { @apply border-bad text-bad; }
+  .btn-grade-hard { @apply border-warn text-warn; }
+  .btn-grade-good { @apply border-good text-good; }
+  .btn-grade-easy { @apply border-accent text-accent; }
+}
