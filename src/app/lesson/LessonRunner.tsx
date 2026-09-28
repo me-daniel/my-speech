@@ -1,8 +1,9 @@
 "use client";
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Flashcard } from "@/components/Flashcard";
 import { ListenRepeat, scoreColor } from "@/components/ListenRepeat";
+import { Roleplay } from "@/components/Roleplay";
 import type { LessonSummary } from "@/lib/lesson";
 import type { Exercise, Grade, Lesson, PronunciationResult } from "@/lib/types";
 
@@ -16,12 +17,15 @@ export function LessonRunner() {
   const [index, setIndex] = useState(0);
   const [requeued, setRequeued] = useState<Set<string>>(new Set());
   const [summary, setSummary] = useState<LessonSummary | null>(null);
+  // Set while the end-of-lesson role-play runs; the summary shows after it.
+  const [roleplaySummary, setRoleplaySummary] = useState<LessonSummary | null>(null);
   const [feedback, setFeedback] = useState("");
   const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     setLesson(null);
     setSummary(null);
+    setRoleplaySummary(null);
     setIndex(0);
     setRequeued(new Set());
     setFeedback("");
@@ -32,9 +36,11 @@ export function LessonRunner() {
     setQueue(data.exercises);
   }, []);
 
+  // Lesson creation opens a session, so it must run once, even when React runs effects twice in dev.
+  const loaded = useRef(false);
   useEffect(() => {
-    // Lesson creation is a side effect (it opens a session), so it happens once on mount.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (loaded.current) return;
+    loaded.current = true;
     void load();
   }, [load]);
 
@@ -49,7 +55,10 @@ export function LessonRunner() {
 
   const advance = async (q = queue) => {
     if (index + 1 < q.length) return setIndex(index + 1);
-    setSummary(await finish(null));
+    // Finishing now starts planning the next lessons while the role-play (if any) runs.
+    const s = await finish(null);
+    if (lesson!.roleplay) setRoleplaySummary(s);
+    else setSummary(s);
   };
 
   const record = async (ex: Exercise, grade: Grade, pron: PronunciationResult | null = null) => {
@@ -71,6 +80,20 @@ export function LessonRunner() {
 
   if (error) return <Centered>{error}</Centered>;
   if (!lesson) return <Centered>Preparing your lesson…</Centered>;
+
+  if (roleplaySummary && lesson.roleplay) {
+    return (
+      <Roleplay
+        sessionId={lesson.sessionId}
+        spec={lesson.roleplay}
+        azure={lesson.azure}
+        onDone={() => {
+          setSummary(roleplaySummary);
+          setRoleplaySummary(null);
+        }}
+      />
+    );
+  }
 
   if (summary) {
     return (
@@ -115,11 +138,18 @@ export function LessonRunner() {
           exercise={ex}
           azure={lesson.azure}
           autoStart={index > 0 && queue[index - 1].isNew && queue[index - 1].item.id === ex.item.id}
+          sessionId={lesson.sessionId}
           onDone={(g, pron) => record(ex, g, pron)}
           onSkip={() => advance()}
         />
       ) : (
-        <Flashcard key={`${index}-${ex.item.id}`} exercise={ex} azure={lesson.azure} onDone={(g) => record(ex, g)} />
+        <Flashcard
+          key={`${index}-${ex.item.id}`}
+          exercise={ex}
+          azure={lesson.azure}
+          sessionId={lesson.sessionId}
+          onDone={(g) => record(ex, g)}
+        />
       )}
     </div>
   );

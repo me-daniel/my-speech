@@ -83,7 +83,11 @@ export default async function Home() {
             </li>
           ))}
         </ol>
-      </section>
+            </section>
+
+      <Link href="/notes" className="text-center text-sm text-muted underline">
+        Prompt notes &amp; quality checks
+      </Link>
     </div>
   );
 }

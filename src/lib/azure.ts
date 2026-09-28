@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { AZURE } from "@/config/app";
+import { DATA_DIR } from "@/lib/db";
 import { labelPhonemes } from "@/lib/phonemes";
 import type { PhonemeScore, PronunciationResult, Region } from "@/lib/types";
 
@@ -10,16 +11,18 @@ const key = process.env.AZURE_SPEECH_KEY;
 const region = process.env.AZURE_SPEECH_REGION;
 export const azureConfigured = !!(key && region);
 
-const TTS_CACHE = path.join(process.cwd(), "data", "tts");
+const TTS_CACHE = path.join(DATA_DIR, "tts");
 
 const escapeXml = (s: string) =>
   s.replace(/[<>&'"]/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", "'": "&apos;", '"': "&quot;" })[c]!);
 
 // Returns MP3 bytes; cached on disk so each phrase is synthesized once.
-export async function synthesize(text: string, itemRegion: Region, slow: boolean, voiceIndex = 0): Promise<Buffer> {
+// A persona may pick its own Mexican or Colombian voice (e.g. es-MX-JorgeNeural).
+const VOICE_NAME = /^es-(MX|CO)-[A-Za-z]+Neural$/;
+
+export async function synthesize(text: string, itemRegion: Region, slow: boolean, voiceName?: string | null): Promise<Buffer> {
   if (!azureConfigured) throw new Error("Azure Speech is not configured");
-  const voices = itemRegion === "CO" ? AZURE.voices.CO : AZURE.voices.MX;
-  const voice = voices[voiceIndex % voices.length];
+  const voice = voiceName && VOICE_NAME.test(voiceName) ? voiceName : (itemRegion === "CO" ? AZURE.voices.CO : AZURE.voices.MX)[0];
   const lang = voice.slice(0, 5);
   const rate = slow ? "-30%" : "-5%";
   const ssml = `<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="${lang}"><voice name="${voice}"><prosody rate="${rate}">${escapeXml(text)}</prosody></voice></speak>`;

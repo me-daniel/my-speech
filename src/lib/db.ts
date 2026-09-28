@@ -5,7 +5,8 @@ import path from "node:path";
 import seed from "@/data/seed.json";
 import type { CoursePlan, Item } from "@/lib/types";
 
-const DATA_DIR = path.join(process.cwd(), "data");
+// MY_SPEECH_DATA_DIR lets a test server use its own database instead of the real one.
+export const DATA_DIR = process.env.MY_SPEECH_DATA_DIR ?? path.join(process.cwd(), "data");
 const DB_PATH = path.join(DATA_DIR, "my-speech.db");
 
 const SCHEMA = `
@@ -87,6 +88,66 @@ CREATE TABLE IF NOT EXISTS stt_log (
   lang TEXT NOT NULL,
   expected TEXT,
   text TEXT NOT NULL
+);
+-- Problems the QA model found in generated Spanish.
+CREATE TABLE IF NOT EXISTS qa_flags (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  created_at TEXT NOT NULL,
+  source TEXT NOT NULL, -- planner | roleplay
+  session_id INTEGER,
+  roleplay_id INTEGER,
+  text TEXT NOT NULL,
+  issue TEXT NOT NULL,
+  fix TEXT
+);
+-- Spanish Daniel flagged as odd with the 🚩 button.
+CREATE TABLE IF NOT EXISTS user_flags (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  created_at TEXT NOT NULL,
+  source TEXT NOT NULL,
+  session_id INTEGER,
+  roleplay_id INTEGER,
+  text TEXT NOT NULL,
+  context TEXT
+);
+CREATE TABLE IF NOT EXISTS roleplays (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  session_id INTEGER NOT NULL REFERENCES sessions(id),
+  scene_id TEXT NOT NULL,
+  kind TEXT NOT NULL, -- short | milestone
+  max_turns INTEGER NOT NULL,
+  focus_words TEXT NOT NULL,
+  feedback TEXT,
+  created_at TEXT NOT NULL,
+  finished_at TEXT
+);
+CREATE TABLE IF NOT EXISTS roleplay_turns (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  roleplay_id INTEGER NOT NULL REFERENCES roleplays(id),
+  who TEXT NOT NULL, -- persona | daniel
+  text TEXT NOT NULL,
+  pron TEXT, -- Daniel's turns: pronunciation result (scored against his own transcript)
+  created_at TEXT NOT NULL
+);
+-- Small learned prompt adjustments (Opus review). Core rules live in style.ts and aren't touched.
+CREATE TABLE IF NOT EXISTS prompt_notes (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  target TEXT NOT NULL, -- planner | roleplay | all
+  text TEXT NOT NULL,
+  reason TEXT NOT NULL,
+  evidence TEXT,
+  created_at TEXT NOT NULL,
+  removed_at TEXT,
+  removed_by TEXT -- review | daniel
+);
+-- Known pitfalls in generated Spanish, used as a regression test for the QA check.
+CREATE TABLE IF NOT EXISTS pitfalls (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  created_at TEXT NOT NULL,
+  context TEXT NOT NULL,
+  bad TEXT NOT NULL,
+  better TEXT NOT NULL,
+  why TEXT NOT NULL
 );
 -- JSON documents: learner_profile [Opus], course_plan [Opus], next_lesson [Astra].
 CREATE TABLE IF NOT EXISTS docs (

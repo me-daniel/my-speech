@@ -1,6 +1,6 @@
 import "server-only";
 import { LESSON, SRS, TRIP_DATE } from "@/config/app";
-import { getDb, getDoc, rowToItem } from "@/lib/db";
+import { getDb, getDoc, rowToItem, setDoc } from "@/lib/db";
 import { initialState, schedule, type SrsState } from "@/lib/srs";
 import type { AttemptInput, CoursePlan, Exercise, Item, Lesson, PronunciationResult, Unit } from "@/lib/types";
 
@@ -52,7 +52,8 @@ export function ruleBasedLesson(now = new Date()): LessonDraft {
     .all(nowIso, SRS.pronRequeueBelow, LESSON.items) as Row[];
 
   const newIds = unit.item_ids.filter((id) => unseen.has(id));
-  const newItems = itemsByIds(newIds).filter((i) => !i.known);
+  const met = metQueue();
+  const newItems = [...met, ...itemsByIds(newIds).filter((i) => !i.known && !met.some((m) => m.id === i.id))];
 
   const wantReview = Math.round(LESSON.items * LESSON.reviewShare);
   let nNew = Math.min(LESSON.newPerLessonMax, newItems.length, LESSON.items - Math.min(due.length, wantReview));
@@ -254,4 +255,48 @@ export function overview(now = new Date()) {
     .all(SRS.pronRequeueBelow) as { es: string; score: number }[];
   const daysToTrip = Math.max(0, Math.ceil((new Date(TRIP_DATE).getTime() - now.getTime()) / 86_400_000));
   return { currentUnit: { number: unit.number, title: unit.title, goal: unit.goal }, due, lessonsToday, units, weakSounds, weakItems, daysToTrip };
+}
+
+// Everything he has practised or already knew, as Spanish display text (for prompts).
+export function knownWords(): string[] {
+  const rows = getDb()
+    .prepare("SELECT es FROM items WHERE known = 1 OR id IN (SELECT item_id FROM srs_state) ORDER BY rowid")
+    .all() as Row[];
+  return rows.map((r) => r.es as string);
+}
+
+// Weak or recently learned items to weave into generated Spanish.
+export function focusItems(limit = 6): Item[] {
+  const rows = getDb()
+    .prepare(
+      `SELECT i.* FROM srs_state s JOIN items i ON i.id = s.item_id
+       ORDER BY (s.pron_score_avg IS NOT NULL AND s.pron_score_avg < ?) DESC, s.times_wrong DESC, s.last_correct DESC
+       LIMIT ?`,
+    )
+    .all(SRS.pronRequeueBelow, limit) as Row[];
+  return rows.map(rowToItem);
+}
+
+// Bank items that came up in a role-play get introduced as new words soon, even from later units.
+export function queueMetItems(text: string): Item[] {
+  const fold = (s: string) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[¿?¡!.,…]/g, " ");
+  const words = ` ${fold(text).replace(/\s+/g, " ")} `;
+  const unseen = getDb()
+    .prepare("SELECT * FROM items WHERE known = 0 AND region != 'CO' AND id NOT IN (SELECT item_id FROM srs_state)")
+    .all() as Row[];
+  const met: Item[] = [];
+  for (const it of unseen.map(rowToItem)) {
+    if (it.es.includes("/") || it.es.includes("(")) continue; // combined entries: too ambiguous to match
+    const form = fold(it.es).replace(/\s+/g, " ").trim();
+    if (form.length >= 3 && words.includes(` ${form} `)) met.push(it);
+  }
+  const queue = new Set([...(getDoc<string[]>("met_queue") ?? []), ...met.map((i) => i.id)]);
+  setDoc("met_queue", [...queue]);
+  return met;
+}
+
+// Queued met items that are still unseen (seen ones drop out by themselves).
+export function metQueue(): Item[] {
+  const unseen = unseenIds();
+  return itemsByIds((getDoc<string[]>("met_queue") ?? []).filter((id) => unseen.has(id)));
 }

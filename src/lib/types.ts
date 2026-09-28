@@ -47,6 +47,17 @@ export interface Lesson {
   counts: { review: number; new: number };
   focus: string | null;
   plannedBy: "ai" | "rules";
+  roleplay?: LessonRoleplay | null;
+}
+
+// A role-play at the end of the lesson (what the client needs to show it).
+export interface LessonRoleplay {
+  sceneId: string;
+  kind: "short" | "milestone";
+  maxTurns: number;
+  title: string;
+  goal: string;
+  persona: { name: string; voice: string; region: "MX" | "CO" };
 }
 
 export type Grade = "again" | "hard" | "good" | "easy";

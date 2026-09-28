@@ -21,6 +21,12 @@ export const MODELS = {
   // Second opinion when the rules mark a flashcard answer wrong (synonyms, slang, ser/estar near misses).
   // Test 2026-09-28, 8 cases: Gemini low 8/8, 2.2 s median; Inkling Small timed out on every request.
   answerJudge: { slug: "google/gemini-3.8-flash", reasoning: { effort: "low" } },
+  // Checks generated Spanish (planner sentences, role-play lines) for errors a beginner can't spot.
+  qa: { slug: "google/gemini-3.8-flash", reasoning: { effort: "low" } },
+  // Role-play helpers (translate Memo's line, suggest an answer): must be quick.
+  helper: { slug: "google/gemini-3.8-flash", reasoning: { effort: "low" } },
+  // Reviews a session afterwards and makes at most 2 small changes to the prompt notes.
+  reviewer: { slug: "anthropic/claude-opus-5.5", reasoning: { effort: "medium" } },
   // Deep restructuring → owns learner_profile + course_plan (JSON).
   deepPlanner: { slug: "anthropic/claude-opus-5.5", reasoning: { effort: "medium" } },
 } as const;

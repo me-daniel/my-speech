@@ -4,6 +4,7 @@ import { playSpanish, stopAudio } from "@/lib/audio";
 import { startRecording, type Recording } from "@/lib/recorder";
 import { speakable } from "@/lib/text";
 import type { Exercise, Grade, PronunciationResult, WordScore } from "@/lib/types";
+import { FlagButton } from "./FlagButton";
 import { RegionTag } from "./ItemBadges";
 import { PlayButtons } from "./PlayButton";
 
@@ -23,6 +24,7 @@ export function ListenRepeat({
   exercise,
   azure,
   autoStart = false,
+  sessionId,
   onDone,
   onSkip,
 }: {
@@ -31,6 +33,7 @@ export function ListenRepeat({
   // Right after the word's intro card: don't make him tap again. Bare word → record at once
   // (he just heard it); a sentence → play it, then record as soon as it ends.
   autoStart?: boolean;
+  sessionId?: number;
   onDone: (g: Grade, pron: PronunciationResult | null) => void;
   onSkip: () => void;
 }) {
@@ -125,6 +128,9 @@ export function ListenRepeat({
           <p className="text-center text-3xl font-semibold leading-snug">{text}</p>
         )}
         {translation && <p className="text-center text-muted">{translation}</p>}
+        {exercise.sayText && (
+          <FlagButton source="planner" text={exercise.sayText} context={`practice sentence for ${item.es}`} sessionId={sessionId} />
+        )}
         {exercise.hint && <p className="text-center text-sm text-muted">💡 {exercise.hint}</p>}
         <RegionTag item={item} />
         <PlayButtons text={text} region={item.region} />

@@ -6,6 +6,7 @@ import { playSpanish } from "@/lib/audio";
 import { speakable } from "@/lib/text";
 import type { Exercise, Grade } from "@/lib/types";
 import { AnswerInput } from "./AnswerInput";
+import { FlagButton } from "./FlagButton";
 import { ItemDetails, RegionTag } from "./ItemBadges";
 import { PlayButtons } from "./PlayButton";
 
@@ -26,10 +27,12 @@ const GRADE_FOR: Record<JudgeVerdict, Grade> = { correct: "good", close: "hard",
 export function Flashcard({
   exercise,
   azure,
+  sessionId,
   onDone,
 }: {
   exercise: Exercise;
   azure: boolean;
+  sessionId?: number;
   onDone: (g: Grade) => void;
 }) {
   const { item, type, isNew } = exercise;
@@ -85,6 +88,9 @@ export function Flashcard({
           <>
             <hr className="w-full border-line" />
             {result && <VerdictLine result={result} judged={judged} expected={expected} isNew={isNew} />}
+            {judged && judged !== "pending" && judged.why && (
+              <FlagButton source="judge" text={judged.why} context={`answer "${result?.answer}" for ${expected}`} sessionId={sessionId} />
+            )}
             <p className="text-center text-2xl">{esFirst ? item.en : item.es}</p>
             {!esFirst && <PlayButtons text={say} region={item.region} />}
             <ItemDetails item={item} />

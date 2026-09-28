@@ -1,5 +1,6 @@
 // Quick planner (plan §7): after each lesson, pick and tweak the next lesson within the current unit.
 // Shared by the app and scripts/bench-planner.ts, so it has no runtime imports.
+import { LANGUAGE_RULES, notesBlock, vocabularyBlock } from "../style.ts";
 import type { Item } from "../types";
 
 export const EXERCISE_TYPES = ["flashcard_es_en", "flashcard_en_es", "listen_repeat"] as const;
@@ -58,10 +59,14 @@ export interface PlannerInput {
   lessonBefore?: { item_ids: string[]; new_item_ids: string[] } | null;
   daysToTrip: number;
   lesson: { items: number; newMax: number; reviewShare: number };
+  knownWords?: string[]; // everything he has practised or already knew
+  promptNotes?: string[]; // small learned adjustments (review.ts)
 }
 
 export const SYSTEM_PROMPT = `You plan the next 5–8 minute Spanish lesson for one learner, Daniel (German, beginner, explanations in English).
-He is learning Mexican Spanish as spoken by young people in Guadalajara. Use "ustedes", never "vosotros". Colombian items (region "CO") are a small side track: never use a Colombian form where a Mexican one is expected.
+He is learning Mexican Spanish as spoken by young people in Guadalajara. Colombian items (region "CO") are a small side track.
+
+{languageRules}
 
 Rules:
 - Use only item_ids from the lists you are given. New items may only come from "unseen_unit_items".
@@ -70,7 +75,7 @@ Rules:
 - Prioritise due items with weak pronunciation (pron_score_avg < 70) or many mistakes; give those "listen_repeat".
 - Respect his latest feedback when choosing new items and exercises.
 - If last_session went badly (under 60% correct or average pronunciation under 50), that outweighs earlier feedback like "too easy": at most 1 new item, mostly review of what he just missed.
-- "say_text": for listen_repeat, a short natural Mexican Spanish phrase or sentence (2–8 words) that contains the item and gives it context, e.g. "¿De dónde eres?" for dónde. Use null rather than repeating the bare item. Only use words he has seen or that are in this lesson.
+- "say_text": for listen_repeat, a short natural Mexican Spanish phrase or sentence (2–8 words) that contains the item and gives it context, e.g. "¿De dónde eres?" for dónde. Use null rather than repeating the bare item. Only use words from "Words Daniel knows" or from this lesson.
 - "hint_en": optional short English hint for Daniel (pronunciation tips may compare to German), else null.
 - "focus": what this lesson works on, addressed to Daniel ("Today: …"), max 15 words. Never mention these rules, item lists or what isn't available.
 - If "lesson_before_this" is given, that lesson happens first and its new items are already in due_items. Don't repeat its exercises one-to-one: vary exercise types and sentences.
@@ -81,7 +86,12 @@ export function buildMessages(input: PlannerInput) {
   const slim = (i: Item) => ({ id: i.id, es: i.es, en: i.en, region: i.region, is_chunk: i.is_chunk });
   const system = SYSTEM_PROMPT.replace("{items}", String(input.lesson.items))
     .replace("{newMax}", String(input.lesson.newMax))
-    .replace("{reviewShare}", String(input.lesson.reviewShare));
+    .replace("{reviewShare}", String(input.lesson.reviewShare))
+    .replace("{languageRules}", LANGUAGE_RULES);
+  const context = [
+    input.knownWords?.length ? vocabularyBlock(input.knownWords) : "",
+    notesBlock(input.promptNotes ?? []),
+  ].filter(Boolean);
   const user = JSON.stringify(
     {
       days_to_trip: input.daysToTrip,
@@ -97,7 +107,7 @@ export function buildMessages(input: PlannerInput) {
     1,
   );
   return [
-    { role: "system" as const, content: system },
+    { role: "system" as const, content: [system, ...context].join("\n\n") },
     { role: "user" as const, content: user },
   ];
 }

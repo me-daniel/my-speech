@@ -11,13 +11,18 @@ import {
   createSession,
   currentUnit,
   itemsByIds,
+  knownWords,
+  metQueue,
   ruleBasedLesson,
   summarizeSession,
   unseenIds,
   type LessonSummary,
 } from "@/lib/lesson";
 import { chat, type ModelConfig } from "@/lib/openrouter";
-import type { Exercise, Item, Lesson } from "@/lib/types";
+import { activeNotes, reviewPlanSentences } from "@/lib/review";
+import { pickRoleplay } from "@/lib/roleplay";
+import { sceneById } from "@/data/scenes";
+import type { Exercise, Item, Lesson, LessonRoleplay } from "@/lib/types";
 import {
   NEXT_LESSON_SCHEMA,
   buildMessages,
@@ -91,7 +96,11 @@ export function gatherPlannerInput(
   return {
     learnerProfile: profile,
     unit: { number: unit.number, title: unit.title, goal: unit.goal },
-    unseenUnitItems: itemsByIds(unit.item_ids.filter((id) => unseen.has(id))).filter((i) => !i.known),
+    // Words met in a role-play come first, then the unit's own new items.
+    unseenUnitItems: [
+      ...metQueue().filter((i) => !beforeNew.has(i.id)),
+      ...itemsByIds(unit.item_ids.filter((id) => unseen.has(id))).filter((i) => !i.known),
+    ].filter((i, idx, arr) => arr.findIndex((x) => x.id === i.id) === idx),
     dueItems,
     lastSession: summarizeSession(afterSession),
     feedback: latest ? (earlier.length ? `${latest} (earlier: ${earlier.join(" / ")})` : latest) : null,
@@ -100,6 +109,8 @@ export function gatherPlannerInput(
       new_item_ids: [...beforeNew],
     },
     daysToTrip: Math.max(0, Math.ceil((new Date(TRIP_DATE).getTime() - now.getTime()) / 86_400_000)),
+    knownWords: [...knownWords(), ...itemsByIds([...beforeNew]).map((i) => i.es)],
+    promptNotes: activeNotes("planner"),
     lesson: {
       items: LESSON.items,
       newMax: profile.pace_new_items_per_lesson ?? LESSON.newPerLessonMax,
@@ -161,6 +172,9 @@ async function planLesson(forLesson: number, afterSession: number, kind: Kind, m
     logRun(kind, afterSession, model.slug, ms, cost, problems.length === 0, [...problems, ...warnings]);
     if (planner.generation.get(forLesson) !== generation) return; // superseded
     if (plan && problems.length === 0) {
+      // A beginner can't spot a bad sentence, so a second model checks them before they're used.
+      plan = await reviewPlanSentences(plan, input, forLesson);
+      if (planner.generation.get(forLesson) !== generation) return;
       savePlan({ forLesson, basedOnSession: afterSession, kind, model: model.slug, plan });
       return;
     }
@@ -269,11 +283,24 @@ export async function startLesson(): Promise<Lesson> {
   const inflight = planner.inflight.get(id);
   if (inflight) await Promise.race([inflight, new Promise((r) => setTimeout(r, WAIT_FOR_PLAN_MS))]);
 
+  const roleplay = roleplayFor(id);
   const stored = storedPlan(id);
   if (stored) {
     getDb().prepare("UPDATE planned_lessons SET used = 1 WHERE for_lesson = ?").run(id);
     const draft = lessonFromPlan(stored);
-    if (draft) return createSession(draft);
+    if (draft) return createSession({ ...draft, roleplay });
   }
-  return createSession(ruleBasedLesson());
+  return createSession({ ...ruleBasedLesson(), roleplay });
+}
+
+function roleplayFor(sessionId: number): LessonRoleplay | null {
+  const plan = pickRoleplay(sessionId);
+  const scene = plan && sceneById(plan.sceneId);
+  if (!plan || !scene) return null;
+  return {
+    ...plan,
+    title: scene.title,
+    goal: scene.goal,
+    persona: { name: scene.persona.name, voice: scene.persona.voice, region: scene.persona.region },
+  };
 }

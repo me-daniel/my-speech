@@ -12,10 +12,16 @@ export function stopAudio() {
 }
 
 // Resolves once playback starts, or with untilEnd once it has finished (false if it was cancelled).
-export async function playSpanish(text: string, region: Region, slow = false, untilEnd = false): Promise<boolean> {
+export async function playSpanish(
+  text: string,
+  region: Region,
+  slow = false,
+  untilEnd = false,
+  voice?: string,
+): Promise<boolean> {
   const id = ++playId;
   current?.pause();
-  const params = new URLSearchParams({ text, region, slow: slow ? "1" : "0" });
+  const params = new URLSearchParams({ text, region, slow: slow ? "1" : "0", ...(voice && { voice }) });
   const res = await fetch(`/api/tts?${params}`);
   if (id !== playId) return false;
   if (res.ok) {
