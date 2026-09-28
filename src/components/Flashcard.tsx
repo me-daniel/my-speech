@@ -1,8 +1,11 @@
 "use client";
 import { useEffect, useState } from "react";
+import { checkAnswer, type Verdict } from "@/lib/answers";
+import type { JudgeVerdict } from "@/lib/judge";
 import { playSpanish } from "@/lib/audio";
 import { speakable } from "@/lib/text";
 import type { Exercise, Grade } from "@/lib/types";
+import { AnswerInput } from "./AnswerInput";
 import { ItemDetails, RegionTag } from "./ItemBadges";
 import { PlayButtons } from "./PlayButton";
 
@@ -13,26 +16,66 @@ const GRADES: { grade: Grade; label: string; cls: string }[] = [
   { grade: "easy", label: "Easy", cls: "btn-grade-easy" },
 ];
 
-export function Flashcard({ exercise, onDone }: { exercise: Exercise; onDone: (g: Grade) => void }) {
+// What he answered: a verdict, or null when he tapped "Show me".
+type Result = { answer: string; verdict: Verdict } | null;
+// The model's second opinion when the rules said "wrong".
+type Judged = { verdict: JudgeVerdict; why: string } | "pending" | null;
+
+const GRADE_FOR: Record<JudgeVerdict, Grade> = { correct: "good", close: "hard", wrong: "again" };
+
+export function Flashcard({
+  exercise,
+  azure,
+  onDone,
+}: {
+  exercise: Exercise;
+  azure: boolean;
+  onDone: (g: Grade) => void;
+}) {
   const { item, type, isNew } = exercise;
   const esFirst = type === "flashcard_es_en";
-  // New words are introduced with the answer visible; reviews hide it until tapped.
-  const [revealed, setRevealed] = useState(isNew);
+  const [revealed, setRevealed] = useState(false);
+  const [result, setResult] = useState<Result>(null);
+  const [judged, setJudged] = useState<Judged>(null);
   const say = speakable(item.es);
 
   useEffect(() => {
     if (esFirst) void playSpanish(say, item.region);
   }, [esFirst, say, item.region]);
 
-  const reveal = () => {
+  const expected = esFirst ? item.en ?? "" : item.es;
+
+  const reveal = (r: Result) => {
+    setResult(r);
     setRevealed(true);
     if (!esFirst) void playSpanish(say, item.region);
+    if (r?.verdict === "wrong") void askJudge(r.answer);
   };
+
+  // The rules are literal; a model decides whether a "wrong" answer is really a synonym or a near miss.
+  const askJudge = async (answer: string) => {
+    setJudged("pending");
+    const res = await fetch("/api/judge", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        direction: esFirst ? "es_en" : "en_es",
+        prompt: esFirst ? item.es : item.en,
+        expected,
+        notes: [item.notes, item.mx_equivalent && `Mexican equivalent: ${item.mx_equivalent}`].filter(Boolean).join("; ") || null,
+        answer,
+      }),
+    }).catch(() => null);
+    setJudged(res?.ok ? await res.json() : null);
+  };
+
+  const suggested: Grade =
+    judged && judged !== "pending" ? GRADE_FOR[judged.verdict] : !result || result.verdict === "wrong" ? "again" : "good";
 
   return (
     <div className="flex flex-1 flex-col gap-6">
       <p className="text-center text-sm font-medium uppercase tracking-wide text-muted">
-        {isNew ? "New" : esFirst ? "What does this mean?" : "How do you say…"}
+        {isNew ? "New word – what might it mean?" : esFirst ? "What does this mean?" : "How do you say…"}
       </p>
       <div className="card flex flex-col items-center gap-4 py-10">
         <p className="text-center text-3xl font-semibold">{esFirst ? item.es : item.en}</p>
@@ -41,6 +84,7 @@ export function Flashcard({ exercise, onDone }: { exercise: Exercise; onDone: (g
         {revealed && (
           <>
             <hr className="w-full border-line" />
+            {result && <VerdictLine result={result} judged={judged} expected={expected} isNew={isNew} />}
             <p className="text-center text-2xl">{esFirst ? item.en : item.es}</p>
             {!esFirst && <PlayButtons text={say} region={item.region} />}
             <ItemDetails item={item} />
@@ -50,17 +94,26 @@ export function Flashcard({ exercise, onDone }: { exercise: Exercise; onDone: (g
       </div>
       <div className="mt-auto">
         {!revealed ? (
-          <button className="btn-primary w-full" onClick={reveal}>
-            Show answer
-          </button>
+          <AnswerInput
+            key={item.id + type}
+            lang={esFirst ? "en" : "es"}
+            azure={azure}
+            expected={esFirst ? item.en ?? "" : item.es}
+            onSubmit={(answer) => reveal({ answer, verdict: checkAnswer(answer, esFirst ? item.en ?? "" : item.es, esFirst ? "en" : "es") })}
+            onGiveUp={() => reveal(null)}
+          />
         ) : isNew ? (
           <button className="btn-primary w-full" onClick={() => onDone("good")}>
-            Got it – let me say it
+            🎙️ Say it
           </button>
         ) : (
           <div className="grid grid-cols-4 gap-2">
             {GRADES.map((g) => (
-              <button key={g.grade} className={g.cls} onClick={() => onDone(g.grade)}>
+              <button
+                key={g.grade}
+                className={`${g.cls} ${g.grade === suggested ? "ring-2 ring-current ring-offset-2 ring-offset-background" : ""}`}
+                onClick={() => onDone(g.grade)}
+              >
                 {g.label}
               </button>
             ))}
@@ -69,4 +122,50 @@ export function Flashcard({ exercise, onDone }: { exercise: Exercise; onDone: (g
       </div>
     </div>
   );
+}
+
+function VerdictLine({
+  result,
+  judged,
+  expected,
+  isNew,
+}: {
+  result: NonNullable<Result>;
+  judged: Judged;
+  expected: string;
+  isNew: boolean;
+}) {
+  if (result.verdict === "correct") return <p className="font-semibold text-good">✓ {isNew ? "Good guess!" : "Correct!"}</p>;
+  if (result.verdict === "accent")
+    return (
+      <p className="text-center font-semibold text-warn">
+        ✓ Almost – mind the accents: <span className="font-bold">{expected}</span>
+      </p>
+    );
+  const said = isNew ? "Your guess" : "You said";
+  if (judged && judged !== "pending" && judged.verdict !== "wrong") {
+    const correct = judged.verdict === "correct";
+    return (
+      <div className="space-y-1 text-center">
+        <p className={`font-semibold ${correct ? "text-good" : "text-warn"}`}>
+          {correct ? "✓ Also correct" : "≈ Close"}: {result.answer}
+        </p>
+        {judged.why && <p className="text-sm text-muted">{italics(judged.why)}</p>}
+      </div>
+    );
+  }
+  return (
+    <div className="space-y-1 text-center">
+      <p className="text-muted">
+        {said}: <span className="text-bad line-through decoration-1">{result.answer}</span>
+      </p>
+      {judged === "pending" && <p className="animate-pulse text-sm text-muted">Checking your answer…</p>}
+      {judged && judged !== "pending" && judged.why && <p className="text-sm text-muted">{italics(judged.why)}</p>}
+    </div>
+  );
+}
+
+// The model marks Spanish words as *word*; show those in italics.
+function italics(text: string) {
+  return text.split(/\*([^*]+)\*/g).map((part, i) => (i % 2 ? <em key={i}>{part}</em> : part));
 }

@@ -1,8 +1,14 @@
 // Single place for model, provider and tuning choices (plan §2: swap models without code changes).
 
 export const MODELS = {
-  // Role-plays and in-lesson explanations. No response_format support → free text only.
-  conversation: { slug: "thinkingmachines/inkling-small", reasoning: null },
+  // Role-plays. No response_format support → free text only.
+  // Pinned to Together: Inkling Small's only provider (DeepInfra) timed out on every request (2026-09-28).
+  // Inkling @ Together, reasoning low: first words after 1.3–2.7 s (default reasoning: 8.5–17.6 s).
+  conversation: {
+    slug: "thinkingmachines/inkling",
+    reasoning: { effort: "low" },
+    provider: { only: ["together"], allow_fallbacks: false },
+  },
   // Small course adjustments after each lesson → writes next_lesson (JSON).
   // Benchmark 2026-09-28 (npm run bench:planner, full request→answer time, reasoning low):
   //   Gemini 3.8 Flash 6.3 s $0.005 · Opus 5.5 11.8 s $0.033 (richest sentences) · GPT-6 Astra 21.7 s $0.063 · MiMo-V2.6-Pro 73 s.
@@ -12,6 +18,9 @@ export const MODELS = {
   // Plans the lesson after next in the background (a whole lesson's time) → speed doesn't matter.
   // Opus 5.5 low writes richer sentences (~$0.03/lesson vs ~$0.005) once the OpenRouter budget allows.
   aheadPlanner: { slug: "google/gemini-3.8-flash", reasoning: { effort: "low" } },
+  // Second opinion when the rules mark a flashcard answer wrong (synonyms, slang, ser/estar near misses).
+  // Test 2026-09-28, 8 cases: Gemini low 8/8, 2.2 s median; Inkling Small timed out on every request.
+  answerJudge: { slug: "google/gemini-3.8-flash", reasoning: { effort: "low" } },
   // Deep restructuring → owns learner_profile + course_plan (JSON).
   deepPlanner: { slug: "anthropic/claude-opus-5.5", reasoning: { effort: "medium" } },
 } as const;

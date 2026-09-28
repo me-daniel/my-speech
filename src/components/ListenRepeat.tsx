@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { playSpanish } from "@/lib/audio";
+import { playSpanish, stopAudio } from "@/lib/audio";
 import { startRecording, type Recording } from "@/lib/recorder";
 import { speakable } from "@/lib/text";
 import type { Exercise, Grade, PronunciationResult, WordScore } from "@/lib/types";
@@ -22,11 +22,15 @@ export const scoreColor = (s: number) =>
 export function ListenRepeat({
   exercise,
   azure,
+  autoStart = false,
   onDone,
   onSkip,
 }: {
   exercise: Exercise;
   azure: boolean;
+  // Right after the word's intro card: don't make him tap again. Bare word → record at once
+  // (he just heard it); a sentence → play it, then record as soon as it ends.
+  autoStart?: boolean;
   onDone: (g: Grade, pron: PronunciationResult | null) => void;
   onSkip: () => void;
 }) {
@@ -39,22 +43,6 @@ export function ListenRepeat({
   const [error, setError] = useState<string | null>(null);
   const [openWord, setOpenWord] = useState<WordScore | null>(null);
   const rec = useRef<Recording | null>(null);
-
-  useEffect(() => {
-    void playSpanish(text, item.region);
-    return () => rec.current?.cancel();
-  }, [text, item.region]);
-
-  const start = async () => {
-    setError(null);
-    setOpenWord(null);
-    try {
-      rec.current = await startRecording();
-      setPhase("recording");
-    } catch {
-      setError("Microphone not available. Allow mic access (and use localhost or HTTPS).");
-    }
-  };
 
   const stop = async () => {
     const r = rec.current;
@@ -78,6 +66,42 @@ export function ListenRepeat({
     setResult(await res.json());
     setPhase("scored");
   };
+
+  // Only sets state once the mic is open, so it can also run from the mount effect.
+  const start = async (isCancelled: () => boolean = () => false) => {
+    stopAudio();
+    try {
+      const r = await startRecording({ onSilence: () => void stop() });
+      if (isCancelled()) return r.cancel();
+      rec.current = r;
+      setPhase("recording");
+    } catch {
+      setError("Microphone not available. Allow mic access (and use localhost or HTTPS).");
+    }
+  };
+
+  const retry = () => {
+    setError(null);
+    setOpenWord(null);
+    void start();
+  };
+
+  useEffect(() => {
+    let cancelled = false;
+    const isCancelled = () => cancelled;
+    const bareWord = text === speakable(item.es);
+    const listened = autoStart && bareWord ? Promise.resolve(true) : playSpanish(text, item.region, false, autoStart);
+    void listened.then((finished) => {
+      if (autoStart && finished && !cancelled) void start(isCancelled);
+    });
+    return () => {
+      cancelled = true;
+      stopAudio();
+      rec.current?.cancel();
+    };
+    // Runs once per exercise (the component is keyed by exercise).
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return (
     <div className="flex flex-1 flex-col gap-6">
@@ -111,7 +135,7 @@ export function ListenRepeat({
 
       <div className="mt-auto space-y-3">
         {phase === "idle" && (
-          <button className="btn-primary w-full" onClick={start}>
+          <button className="btn-primary w-full" onClick={retry}>
             🎙️ Tap to speak
           </button>
         )}
@@ -123,7 +147,7 @@ export function ListenRepeat({
         {phase === "scoring" && <p className="text-center text-muted">Scoring…</p>}
         {phase === "scored" && result && (
           <div className="grid grid-cols-2 gap-2">
-            <button className="btn-secondary" onClick={start}>
+            <button className="btn-secondary" onClick={retry}>
               Try again
             </button>
             <button className="btn-primary" onClick={() => onDone(gradeFromScore(result.pronScore), result)}>

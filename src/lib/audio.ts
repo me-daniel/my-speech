@@ -3,18 +3,41 @@ import type { Region } from "@/lib/types";
 
 let current: HTMLAudioElement | null = null;
 
-export async function playSpanish(text: string, region: Region, slow = false): Promise<void> {
+let playId = 0; // bumps on every play/stop so a slow fetch can't start playing after being cancelled
+
+export function stopAudio() {
+  playId++;
+  current?.pause();
+  if ("speechSynthesis" in window) speechSynthesis.cancel();
+}
+
+// Resolves once playback starts, or with untilEnd once it has finished (false if it was cancelled).
+export async function playSpanish(text: string, region: Region, slow = false, untilEnd = false): Promise<boolean> {
+  const id = ++playId;
   current?.pause();
   const params = new URLSearchParams({ text, region, slow: slow ? "1" : "0" });
   const res = await fetch(`/api/tts?${params}`);
+  if (id !== playId) return false;
   if (res.ok) {
-    const url = URL.createObjectURL(await res.blob());
-    current = new Audio(url);
-    current.onended = () => URL.revokeObjectURL(url);
-    await current.play();
-    return;
+    const blob = await res.blob();
+    if (id !== playId) return false;
+    const url = URL.createObjectURL(blob);
+    const audio = (current = new Audio(url));
+    const ended = new Promise<boolean>((resolve) => {
+      audio.onended = () => resolve(id === playId);
+      audio.onpause = () => resolve(false);
+      audio.onerror = () => resolve(false);
+    });
+    ended.finally(() => URL.revokeObjectURL(url));
+    try {
+      await audio.play();
+    } catch {
+      return false; // e.g. autoplay blocked before any tap
+    }
+    return untilEnd ? ended : true;
   }
   speakWithBrowser(text, region === "CO" ? "es-CO" : "es-MX", slow);
+  return true;
 }
 
 function speakWithBrowser(text: string, lang: string, slow: boolean) {

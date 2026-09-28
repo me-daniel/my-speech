@@ -4,6 +4,8 @@ import { PRIVACY } from "@/config/app";
 export interface ModelConfig {
   slug: string;
   reasoning: { effort: string } | null;
+  // Pin to specific OpenRouter providers, e.g. { only: ["together"], allow_fallbacks: false }.
+  provider?: { only?: readonly string[]; allow_fallbacks?: boolean };
 }
 
 export interface ChatResult {
@@ -33,6 +35,7 @@ export async function chat(
       ...(model.reasoning && { reasoning: model.reasoning }),
       ...(opts.jsonSchema && { response_format: { type: "json_schema", json_schema: opts.jsonSchema } }),
       provider: {
+        ...model.provider,
         // Structured calls must land on a provider that enforces the schema.
         ...(opts.jsonSchema && { require_parameters: true }),
         ...(PRIVACY.denyDataCollection && { data_collection: "deny" }),

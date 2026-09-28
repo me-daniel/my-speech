@@ -101,3 +101,21 @@ function phonemesOf(
   if (raw.every((p) => p.Phoneme)) return raw.map((p) => ({ phoneme: String(p.Phoneme), score: num(pa(p).AccuracyScore) }));
   return labelPhonemes(String(w.Word), raw.map((p) => num(pa(p).AccuracyScore)));
 }
+
+// Plain speech-to-text (short-audio REST API) for typed-answer exercises answered by voice.
+export async function transcribe(wav: ArrayBuffer, language: "es-MX" | "en-US"): Promise<string> {
+  if (!azureConfigured) throw new Error("Azure Speech is not configured");
+  const url = `https://${region}.stt.speech.microsoft.com/speech/recognition/conversation/cognitiveservices/v1?language=${language}&format=simple`;
+  const res = await fetch(url, {
+    method: "POST",
+    headers: {
+      "Ocp-Apim-Subscription-Key": key!,
+      "Content-Type": "audio/wav; codecs=audio/pcm; samplerate=16000",
+      Accept: "application/json",
+    },
+    body: wav,
+  });
+  if (!res.ok) throw new Error(`Azure STT ${res.status}: ${await res.text()}`);
+  const data = await res.json();
+  return data.RecognitionStatus === "Success" ? String(data.DisplayText ?? "") : "";
+}

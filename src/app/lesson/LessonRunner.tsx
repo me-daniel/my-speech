@@ -114,11 +114,12 @@ export function LessonRunner() {
           key={`${index}-${ex.item.id}`}
           exercise={ex}
           azure={lesson.azure}
+          autoStart={index > 0 && queue[index - 1].isNew && queue[index - 1].item.id === ex.item.id}
           onDone={(g, pron) => record(ex, g, pron)}
           onSkip={() => advance()}
         />
       ) : (
-        <Flashcard key={`${index}-${ex.item.id}`} exercise={ex} onDone={(g) => record(ex, g)} />
+        <Flashcard key={`${index}-${ex.item.id}`} exercise={ex} azure={lesson.azure} onDone={(g) => record(ex, g)} />
       )}
     </div>
   );

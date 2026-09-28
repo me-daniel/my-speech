@@ -2,6 +2,11 @@
 // MediaRecorder isn't used because browsers emit webm/mp4, which Azure REST doesn't take.
 
 const TARGET_RATE = 16000;
+// Auto-stop: after speech, this much silence ends the recording.
+const SILENCE_MS = 1200;
+const NO_SPEECH_MS = 7000;
+const MAX_MS = 15000;
+const SPEECH_RMS = 0.015;
 
 const WORKLET = `
 class Capture extends AudioWorkletProcessor {
@@ -19,18 +24,38 @@ export interface Recording {
   cancel: () => void;
 }
 
-export async function startRecording(): Promise<Recording> {
+// onSilence fires once when he has stopped talking (or never started, or talked too long).
+export async function startRecording(opts: { onSilence?: () => void } = {}): Promise<Recording> {
   const stream = await navigator.mediaDevices.getUserMedia({
     audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true },
   });
   const ctx = new AudioContext();
+  await ctx.resume(); // may start suspended when not created directly in a tap handler
   const url = URL.createObjectURL(new Blob([WORKLET], { type: "application/javascript" }));
   await ctx.audioWorklet.addModule(url);
   URL.revokeObjectURL(url);
   const source = ctx.createMediaStreamSource(stream);
   const node = new AudioWorkletNode(ctx, "capture");
   const chunks: Float32Array[] = [];
-  node.port.onmessage = (e) => chunks.push(e.data as Float32Array);
+  const started = performance.now();
+  let lastVoice = 0;
+  let fired = false;
+  node.port.onmessage = (e) => {
+    const chunk = e.data as Float32Array;
+    chunks.push(chunk);
+    if (!opts.onSilence || fired) return;
+    let sum = 0;
+    for (let i = 0; i < chunk.length; i++) sum += chunk[i] * chunk[i];
+    const now = performance.now();
+    if (Math.sqrt(sum / chunk.length) > SPEECH_RMS) lastVoice = now;
+    const done = lastVoice
+      ? now - lastVoice > SILENCE_MS
+      : now - started > NO_SPEECH_MS;
+    if (done || now - started > MAX_MS) {
+      fired = true;
+      opts.onSilence();
+    }
+  };
   source.connect(node);
 
   const teardown = () => {

@@ -80,6 +80,14 @@ CREATE TABLE IF NOT EXISTS planned_lessons (
   plan TEXT NOT NULL,
   used INTEGER NOT NULL DEFAULT 0
 );
+-- Speech-to-text results for typed-answer exercises (to debug misrecognitions).
+CREATE TABLE IF NOT EXISTS stt_log (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  created_at TEXT NOT NULL,
+  lang TEXT NOT NULL,
+  expected TEXT,
+  text TEXT NOT NULL
+);
 -- JSON documents: learner_profile [Opus], course_plan [Opus], next_lesson [Astra].
 CREATE TABLE IF NOT EXISTS docs (
   name TEXT PRIMARY KEY,
