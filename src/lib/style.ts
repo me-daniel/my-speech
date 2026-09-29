@@ -10,8 +10,8 @@ export const LANGUAGE_RULES = `Language rules (Mexican Spanish, young people in 
 - Short, natural sentences a beginner can follow; no rare words.`;
 
 // Vocabulary context: what he has practised or already knew, so generated Spanish stays within reach.
-export function vocabularyBlock(knownWords: string[], focusWords: string[] = []): string {
-  const lines = [`Words Daniel knows (build mainly from these): ${knownWords.join(", ")}`];
+export function vocabularyBlock(knownWords: string[], focusWords: string[] = [], who = "Daniel"): string {
+  const lines = [`Words ${who} knows (build mainly from these): ${knownWords.join(", ")}`];
   if (focusWords.length) lines.push(`Focus words (weak or recent — work them in naturally): ${focusWords.join(", ")}`);
   return lines.join("\n");
 }

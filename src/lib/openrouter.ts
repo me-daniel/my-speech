@@ -3,7 +3,7 @@ import { PRIVACY } from "@/config/app";
 
 export interface ModelConfig {
   slug: string;
-  reasoning: { effort: string } | null;
+  reasoning: { effort: string } | { enabled: false } | null;
   // Pin to specific OpenRouter providers, e.g. { only: ["together"], allow_fallbacks: false }.
   provider?: { only?: readonly string[]; allow_fallbacks?: boolean };
 }

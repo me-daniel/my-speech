@@ -2,13 +2,14 @@ import "server-only";
 // Mini role-plays (plan §4.7): a persona (Inkling) talks with Daniel for a few turns, built from the words he
 // knows; feedback, a QA check of the persona's lines and pronunciation come afterwards, never mid-scene.
 import { MODELS } from "@/config/app";
-import { SCENES, sceneById, type Scene } from "@/data/scenes";
+import { SCENES, sceneById } from "@/data/scenes";
 import { assessPronunciation } from "@/lib/azure";
 import { getDb } from "@/lib/db";
 import { coursePlan, focusItems, knownWords, queueMetItems, unseenIds } from "@/lib/lesson";
 import { chat } from "@/lib/openrouter";
 import { activeNotes, runQa } from "@/lib/review";
-import { LANGUAGE_RULES, notesBlock, vocabularyBlock } from "@/lib/style";
+import { personaPrompt } from "@/lib/roleplayPrompt";
+import { LANGUAGE_RULES, vocabularyBlock } from "@/lib/style";
 import type { PronunciationResult } from "@/lib/types";
 
 type Row = Record<string, unknown>;
@@ -68,37 +69,6 @@ export function pickRoleplay(sessionId: number): RoleplayPlan | null {
 
 // --- Prompt ------------------------------------------------------------------------------------------
 
-function systemPrompt(scene: Scene, maxTurns: number, focus: string[]): string {
-  const p = scene.persona;
-  const address =
-    p.register === "usted"
-      ? `Address Daniel as "usted" (you are ${p.role}), consistently.`
-      : `Address Daniel as "tú" (you're friends), consistently. "Ustedes" only when you mean Daniel and others together.`;
-  const colombian =
-    p.region === "CO"
-      ? "\nYou are Colombian: you may use Colombian expressions from Daniel's word list (e.g. chévere, paila, ¿qué más?). It's a text chat, so write short casual messages."
-      : "";
-  return [
-    `You are ${p.name}, ${p.role}. Scene: ${scene.setting}
-You're talking with Daniel, a German beginner in Spanish (level A1). ${address}${colombian}
-Daniel's goal in this scene: ${scene.goal}`,
-    LANGUAGE_RULES,
-    `How to talk:
-- Coherence comes first: react to what Daniel just said and remember the whole conversation. Don't ask for what you already know, don't introduce yourself twice, don't answer questions he didn't ask.
-- 1–2 short sentences per turn, mostly present tense; end most turns with a question or prompt so Daniel knows what to answer.
-- Prefer words Daniel knows, but a natural sentence beats a forced one. At most 1 new word per turn, and only if the scene needs it.
-- Use focus words only where they fit the conversation; never force them in.
-- Stay in character and in Spanish. Don't correct his mistakes; just continue naturally (you may echo his idea correctly, like a friendly native would).
-- If he says he doesn't understand or seems stuck, say it again more simply.
-- The scene has about ${maxTurns} of your turns; steer it so he can reach his goal.
-- Output only what ${p.name} says: no translations, no stage directions, no emoji.`,
-    vocabularyBlock(knownWords(), focus),
-    notesBlock(activeNotes("roleplay")),
-  ]
-    .filter(Boolean)
-    .join("\n\n");
-}
-
 function turns(roleplayId: number): (Turn & { id: number; pron: string | null })[] {
   return getDb().prepare("SELECT id, who, text, pron FROM roleplay_turns WHERE roleplay_id = ? ORDER BY id").all(roleplayId) as unknown as (Turn & {
     id: number;
@@ -130,7 +100,10 @@ async function personaSays(roleplayId: number): Promise<string> {
   const personaTurns = history.filter((t) => t.who === "persona").length;
   const last = personaTurns + 1 >= Number(rp.max_turns);
   const messages: { role: "system" | "user" | "assistant"; content: string }[] = [
-    { role: "system", content: systemPrompt(scene, Number(rp.max_turns), JSON.parse(rp.focus_words as string)) },
+    {
+      role: "system",
+      content: personaPrompt(scene, Number(rp.max_turns), knownWords(), JSON.parse(rp.focus_words as string), activeNotes("roleplay")),
+    },
   ];
   if (!history.length) messages.push({ role: "user", content: "(The scene starts. Say your first line.)" });
   for (const t of history) messages.push({ role: t.who === "persona" ? "assistant" : "user", content: t.text });
@@ -138,10 +111,35 @@ async function personaSays(roleplayId: number): Promise<string> {
     const lastMsg = messages[messages.length - 1];
     lastMsg.content += "\n\n(This is your last line: wrap up the scene warmly in 1–2 sentences, no question.)";
   }
-  const res = await chat(MODELS.conversation, messages, { timeoutMs: 45_000 });
+  const res = await chatLogged(Number(rp.session_id), messages);
   const line = cleanLine(res.content, scene.persona.name);
   addTurn(roleplayId, "persona", line);
   return line;
+}
+
+// Persona calls are logged (time or error); a failed or slow call is retried once on the fallback model.
+async function chatLogged(sessionId: number, messages: Parameters<typeof chat>[1]) {
+  let lastError: unknown;
+  for (const [i, model] of [MODELS.conversation, MODELS.conversationFallback].entries()) {
+    const attempt = i + 1;
+    const t0 = performance.now();
+    try {
+      const res = await chat(model, messages, { timeoutMs: 20_000 });
+      if (!res.content.trim()) throw new Error("empty reply");
+      logPersona(sessionId, model.slug, res.ms, res.cost, true, attempt > 1 ? "ok on fallback" : null);
+      return res;
+    } catch (e) {
+      lastError = e;
+      logPersona(sessionId, model.slug, Math.round(performance.now() - t0), null, false, String(e).slice(0, 300));
+    }
+  }
+  throw lastError;
+}
+
+function logPersona(sessionId: number, model: string, ms: number, cost: number | null, ok: boolean, note: string | null) {
+  getDb()
+    .prepare("INSERT INTO planner_runs (kind, session_id, model, created_at, ms, cost, ok, problems) VALUES ('persona', ?, ?, ?, ?, ?, ?, ?)")
+    .run(sessionId, model, new Date().toISOString(), ms, cost, ok ? 1 : 0, note);
 }
 
 // --- Flow --------------------------------------------------------------------------------------------
@@ -221,10 +219,13 @@ export async function suggestAnswer(roleplayId: number): Promise<{ es: string; e
 // --- Feedback ----------------------------------------------------------------------------------------
 
 function parseFeedback(text: string): Pick<RoleplayFeedback, "well" | "fixes" | "takeaway"> {
-  const line = (key: string) => text.match(new RegExp(`^\\s*\\**${key}\\**\\s*:\\s*(.+)$`, "im"))?.[1]?.trim() ?? "";
+  const plain = (s: string) => s.replace(/\*+/g, "").trim(); // models add Markdown despite being asked not to
+  const line = (key: string) => plain(text.match(new RegExp(`^\\s*\\**${key}\\**\\s*:\\s*(.+)$`, "im"))?.[1] ?? "");
   const fixes = [...text.matchAll(/^\s*\**FIX\**\s*:\s*(.+?)\s*(?:→|->)\s*(.+?)\s*\|\s*(.+)$/gim)]
     .slice(0, 2)
-    .map((m) => ({ said: m[1].replace(/^["“]|["”]$/g, ""), better: m[2].replace(/^["“]|["”]$/g, ""), why: m[3] }));
+    .map((m) => ({ said: plain(m[1]).replace(/^["“]|["”]$/g, ""), better: plain(m[2]).replace(/^["“]|["”]$/g, ""), why: plain(m[3]) }))
+    // A "fix" that doesn't change his words isn't a correction.
+    .filter((f) => f.said.toLowerCase() !== f.better.toLowerCase());
   return { well: line("WELL"), fixes, takeaway: line("TAKEAWAY") };
 }
 
@@ -240,11 +241,11 @@ export async function finishRoleplay(roleplayId: number): Promise<RoleplayFeedba
   const personaLines = all.filter((t) => t.who === "persona");
 
   const [feedbackText, qa] = await Promise.all([
-    chat(MODELS.conversation, [
+    chat(MODELS.roleplayFeedback, [
       {
         role: "system",
         content: `You are a friendly Spanish tutor. Daniel (German, A1 beginner, learning Mexican Spanish) just finished this role-play. His goal: ${scene.goal}
-Give short feedback in English, in exactly this format. FIX lines (at most 2) are only for real Spanish mistakes in Daniel's own lines (grammar, word choice, unnatural phrasing), never for what he chose to say; leave them out if there were none.
+Give short feedback in English, in exactly this format. FIX lines (at most 2) are only for real Spanish mistakes in Daniel's own lines (grammar, word choice, unnatural phrasing). If a line of his is correct Spanish, it gets no FIX line, even if he could have answered more or differently. No FIX lines at all if there were no mistakes. Plain text, no Markdown.
 WELL: one specific thing he did well
 FIX: what he said → a more correct or natural version | why, in a few words
 TAKEAWAY: one useful Mexican phrase from this scene — its meaning`,

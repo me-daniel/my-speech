@@ -1,14 +1,20 @@
 // Single place for model, provider and tuning choices (plan §2: swap models without code changes).
 
 export const MODELS = {
-  // Role-plays. No response_format support → free text only.
-  // Pinned to Together: Inkling Small's only provider (DeepInfra) timed out on every request (2026-09-28).
-  // Inkling @ Together, reasoning low: first words after 1.3–2.7 s (default reasoning: 8.5–17.6 s).
+  // Role-play personas. Benchmarks 2026-09-29 (npm run bench:roleplay, 16 calls each, full reply):
+  //   DeepSeek V4.1 Flash @ Makora, reasoning off: 0.5 s / p90 1.0 s, 0 QA flags, natural ·
+  //   Gemini 3.8 Flash low 2.0 / 2.4 s, warmest · GPT-5.6 Luna low 1.1 / 1.3 s, flatter ·
+  //   Sonnet 5.5 low 1.7 / 4.2 s · Inkling@Together 0.7 / 1.7 s but 8/16 lines flagged (e.g. Memo "amiga").
+  //   DeepSeek with reasoning (low) was 2–5× slower and no better.
   conversation: {
-    slug: "thinkingmachines/inkling",
-    reasoning: { effort: "low" },
-    provider: { only: ["together"], allow_fallbacks: false },
+    slug: "deepseek/deepseek-v4.1-flash",
+    reasoning: { enabled: false },
+    provider: { only: ["makora"], allow_fallbacks: false },
   },
+  // Retry when the persona model fails or is slow: a different model on different infrastructure.
+  conversationFallback: { slug: "google/gemini-3.8-flash", reasoning: { effort: "low" } },
+  // Feedback card after a scene: judgment matters more than speed; tested with Gemini.
+  roleplayFeedback: { slug: "google/gemini-3.8-flash", reasoning: { effort: "low" } },
   // Small course adjustments after each lesson → writes next_lesson (JSON).
   // Benchmark 2026-09-28 (npm run bench:planner, full request→answer time, reasoning low):
   //   Gemini 3.8 Flash 6.3 s $0.005 · Opus 5.5 11.8 s $0.033 (richest sentences) · GPT-6 Astra 21.7 s $0.063 · MiMo-V2.6-Pro 73 s.
