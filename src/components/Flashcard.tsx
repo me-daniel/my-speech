@@ -1,10 +1,10 @@
 "use client";
-import { useEffect, useState } from "react";
-import { checkAnswer, type Verdict } from "@/lib/answers";
+import { useEffect, useRef, useState } from "react";
+import { checkAnswer, closestSpanishForm, type Verdict } from "@/lib/answers";
 import type { JudgeVerdict } from "@/lib/judge";
 import { playSpanish } from "@/lib/audio";
 import { speakable } from "@/lib/text";
-import type { Exercise, Grade } from "@/lib/types";
+import type { Exercise, Grade, PronunciationResult } from "@/lib/types";
 import { AnswerInput } from "./AnswerInput";
 import { FlagButton } from "./FlagButton";
 import { ItemDetails, RegionTag } from "./ItemBadges";
@@ -17,8 +17,13 @@ const GRADES: { grade: Grade; label: string; cls: string }[] = [
   { grade: "easy", label: "Easy", cls: "btn-grade-easy" },
 ];
 
-// What he answered: a verdict, or null when he tapped "Show me".
-type Result = { answer: string; verdict: Verdict } | null;
+// What he answered: a verdict, or null when he tapped "Show me". `heard` is set when a spoken answer was
+// transcribed as something else but scoring his recording against the expected word showed he said it.
+type Result = { answer: string; verdict: Verdict; heard?: PronunciationResult } | null;
+
+// Scoring a recording against the expected word: at or above this, he said the word (just imperfectly).
+// Test 2026-09-29: "Nubia"→novia 76, "clago"→claro 78; a different word ("casa") → 0 / omitted.
+const SAID_IT_MIN = 50;
 // The model's second opinion when the rules said "wrong".
 type Judged = { verdict: JudgeVerdict; why: string } | "pending" | null;
 
@@ -33,7 +38,7 @@ export function Flashcard({
   exercise: Exercise;
   azure: boolean;
   sessionId?: number;
-  onDone: (g: Grade) => void;
+  onDone: (g: Grade, pron?: PronunciationResult | null) => void;
 }) {
   const { item, type, isNew } = exercise;
   const esFirst = type === "flashcard_es_en";
@@ -43,6 +48,7 @@ export function Flashcard({
   // Reviews get one more try after a wrong answer (misheard, or just a slip) before the answer is shown.
   const [firstTry, setFirstTry] = useState<{ answer: string; spoken: boolean } | null>(null);
   const [checking, setChecking] = useState(false);
+  const lastSpoken = useRef(false); // whether the answer being judged was spoken (told to the judge)
   const say = speakable(item.es);
 
   useEffect(() => {
@@ -62,8 +68,27 @@ export function Flashcard({
     }
   };
 
-  const submit = async (answer: string, spoken: boolean) => {
+  // Speech recognition writes what it hears ("Nubia" for novia). Knowing the word counts, so score the
+  // recording against the form he most likely meant; the sound-level result becomes pronunciation feedback.
+  const saidExpected = async (answer: string, wav: Blob): Promise<PronunciationResult | null> => {
+    const form = new FormData();
+    form.append("audio", wav, "answer.wav");
+    form.append("reference", closestSpanishForm(answer, item.es));
+    const res = await fetch("/api/pronunciation", { method: "POST", body: form }).catch(() => null);
+    if (!res?.ok) return null;
+    const pron = (await res.json()) as PronunciationResult;
+    const said = pron.words.length > 0 && pron.words.every((w) => w.errorType !== "Omission" && w.score >= SAID_IT_MIN);
+    return said ? pron : null;
+  };
+
+  const submit = async (answer: string, spoken: boolean, wav?: Blob) => {
     const verdict = checkAnswer(answer, expected, esFirst ? "en" : "es");
+    if (verdict === "wrong" && spoken && wav && !esFirst && azure) {
+      setChecking(true);
+      const heard = await saidExpected(answer, wav);
+      setChecking(false);
+      if (heard) return reveal({ answer, verdict: "correct", heard });
+    }
     if (verdict !== "wrong" || isNew || firstTry) return reveal({ answer, verdict });
     // First wrong answer on a review: a synonym still counts; otherwise one more try, answer still hidden.
     setChecking(true);
@@ -79,6 +104,7 @@ export function Flashcard({
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
+        spoken: lastSpoken.current,
         direction: esFirst ? "es_en" : "en_es",
         prompt: esFirst ? item.es : item.en,
         expected,
@@ -135,12 +161,15 @@ export function Flashcard({
               lang={esFirst ? "en" : "es"}
               azure={azure}
               expected={expected}
-              onSubmit={(answer, spoken) => void submit(answer, spoken)}
+              onSubmit={(answer, spoken, wav) => {
+                lastSpoken.current = spoken;
+                void submit(answer, spoken, wav);
+              }}
               onGiveUp={() => reveal(firstTry ? { answer: firstTry.answer, verdict: "wrong" } : null)}
             />
           </div>
         ) : isNew ? (
-          <button className="btn-primary w-full" onClick={() => onDone("good")}>
+          <button className="btn-primary w-full" onClick={() => onDone("good", result?.heard ?? null)}>
             🎙️ Say it
           </button>
         ) : (
@@ -149,7 +178,7 @@ export function Flashcard({
               <button
                 key={g.grade}
                 className={`${g.cls} ${g.grade === suggested ? "ring-2 ring-current ring-offset-2 ring-offset-background" : ""}`}
-                onClick={() => onDone(g.grade)}
+                onClick={() => onDone(g.grade, result?.heard ?? null)}
               >
                 {g.label}
               </button>
@@ -172,6 +201,7 @@ function VerdictLine({
   expected: string;
   isNew: boolean;
 }) {
+  if (result.heard) return <HeardLine answer={result.answer} pron={result.heard} />;
   if (result.verdict === "correct") return <p className="font-semibold text-good">✓ {isNew ? "Good guess!" : "Correct!"}</p>;
   if (result.verdict === "accent")
     return (
@@ -205,4 +235,27 @@ function VerdictLine({
 // The model marks Spanish words as *word*; show those in italics.
 function italics(text: string) {
   return text.split(/\*([^*]+)\*/g).map((part, i) => (i % 2 ? <em key={i}>{part}</em> : part));
+}
+
+// Correct word, but recognition heard something else: show which sounds made the difference.
+function HeardLine({ answer, pron }: { answer: string; pron: PronunciationResult }) {
+  const weak = pron.words.flatMap((w) => w.phonemes).filter((p) => p.score < 70);
+  return (
+    <div className="space-y-1 text-center">
+      <p className="font-semibold text-good">✓ Correct – you said it</p>
+      <p className="text-sm text-muted">
+        …but I heard “{answer}”. Pronunciation {pron.pronScore}
+        {weak.length > 0 && (
+          <>
+            {" "}– work on:{" "}
+            {weak.map((p, i) => (
+              <span key={i} className="mx-0.5 rounded border border-line px-1 font-mono text-warn">
+                {p.letters ?? p.phoneme} /{p.phoneme}/ {p.score}
+              </span>
+            ))}
+          </>
+        )}
+      </p>
+    </div>
+  );
 }

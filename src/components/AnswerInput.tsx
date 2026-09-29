@@ -14,7 +14,7 @@ export function AnswerInput({
   lang: "es" | "en";
   azure: boolean;
   expected: string; // only logged, to debug recognition
-  onSubmit: (answer: string, spoken: boolean) => void;
+  onSubmit: (answer: string, spoken: boolean, wav?: Blob) => void;
   onGiveUp: () => void;
 }) {
   const [value, setValue] = useState("");
@@ -39,7 +39,7 @@ export function AnswerInput({
     setPhase("idle");
     if (!text) return setError("Didn't catch that – try again or type it.");
     setValue(text);
-    onSubmit(text, true);
+    onSubmit(text, true, wav);
   };
 
   const record = async () => {

@@ -148,7 +148,7 @@ export function LessonRunner() {
           exercise={ex}
           azure={lesson.azure}
           sessionId={lesson.sessionId}
-          onDone={(g) => record(ex, g)}
+          onDone={(g, pron) => record(ex, g, pron ?? null)}
         />
       )}
     </div>

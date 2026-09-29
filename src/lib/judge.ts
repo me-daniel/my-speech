@@ -10,6 +10,7 @@ export interface JudgeCase {
   expected: string;
   notes: string | null;
   answer: string;
+  spoken?: boolean; // transcribed by speech recognition, so odd spellings may be mishearings
 }
 
 export const JUDGE_SYSTEM = `You check one answer in a flashcard app for a beginner learning Mexican Spanish (young people, Guadalajara). He is German; explain in English.
@@ -30,6 +31,9 @@ export function judgeMessages(c: JudgeCase) {
     `Expected: ${c.expected}`,
     c.notes ? `Notes: ${c.notes}` : null,
     `His answer: ${c.answer}`,
+    c.spoken
+      ? "(He said this aloud; speech recognition transcribed it. If it sounds like the expected answer, e.g. \"Nubia\" for novia, it's a pronunciation or recognition issue: start WHY with 'I likely misheard you,' and say which sound to make clearer; don't talk about spelling or speech recognition.)"
+      : null,
   ]
     .filter(Boolean)
     .join("\n");
