@@ -127,6 +127,7 @@ CREATE TABLE IF NOT EXISTS roleplay_turns (
   who TEXT NOT NULL, -- persona | daniel
   text TEXT NOT NULL,
   pron TEXT, -- Daniel's turns: pronunciation result (scored against his own transcript)
+  spoken INTEGER NOT NULL DEFAULT 0, -- Daniel's turns: transcribed speech (punctuation/accents come from the recognizer)
   created_at TEXT NOT NULL
 );
 -- Small learned prompt adjustments (Opus review). Core rules live in style.ts and aren't touched.
@@ -176,9 +177,17 @@ export function getDb(): DatabaseSync {
   db = new DatabaseSync(DB_PATH);
   db.exec("PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;");
   db.exec(SCHEMA);
+  migrate(db);
   seedIfEmpty(db);
   syncSeedContent(db);
   return db;
+}
+
+// Columns added after a table first shipped (CREATE TABLE IF NOT EXISTS doesn't add them).
+function migrate(d: DatabaseSync) {
+  const has = (table: string, column: string) =>
+    (d.prepare(`PRAGMA table_info(${table})`).all() as { name: string }[]).some((c) => c.name === column);
+  if (!has("roleplay_turns", "spoken")) d.exec("ALTER TABLE roleplay_turns ADD COLUMN spoken INTEGER NOT NULL DEFAULT 0");
 }
 
 // Content fixes in seed.json (English wording, examples, notes) reach an existing database; progress is untouched.

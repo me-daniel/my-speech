@@ -69,17 +69,22 @@ export function pickRoleplay(sessionId: number): RoleplayPlan | null {
 
 // --- Prompt ------------------------------------------------------------------------------------------
 
-function turns(roleplayId: number): (Turn & { id: number; pron: string | null })[] {
-  return getDb().prepare("SELECT id, who, text, pron FROM roleplay_turns WHERE roleplay_id = ? ORDER BY id").all(roleplayId) as unknown as (Turn & {
-    id: number;
-    pron: string | null;
-  })[];
+function turns(roleplayId: number): (Turn & { id: number; pron: string | null; spoken: number })[] {
+  return getDb()
+    .prepare("SELECT id, who, text, pron, spoken FROM roleplay_turns WHERE roleplay_id = ? ORDER BY id")
+    .all(roleplayId) as unknown as (Turn & { id: number; pron: string | null; spoken: number })[];
 }
 
-function addTurn(roleplayId: number, who: Turn["who"], text: string): number {
+// Punctuation, capitals and (for speech) accents come from the recognizer, not from him.
+const foldText = (s: string, accents: boolean) => {
+  const t = s.toLowerCase().replace(/[¿?¡!.,;:…"“”'’]/g, " ").replace(/\s+/g, " ").trim();
+  return accents ? t : t.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+};
+
+function addTurn(roleplayId: number, who: Turn["who"], text: string, spoken = false): number {
   const r = getDb()
-    .prepare("INSERT INTO roleplay_turns (roleplay_id, who, text, created_at) VALUES (?, ?, ?, ?)")
-    .run(roleplayId, who, text, new Date().toISOString());
+    .prepare("INSERT INTO roleplay_turns (roleplay_id, who, text, spoken, created_at) VALUES (?, ?, ?, ?, ?)")
+    .run(roleplayId, who, text, spoken ? 1 : 0, new Date().toISOString());
   return Number(r.lastInsertRowid);
 }
 
@@ -157,8 +162,8 @@ export async function startRoleplay(sessionId: number, plan: RoleplayPlan) {
 }
 
 // Daniel's turn → the persona's reply. Pronunciation of his turn is scored afterwards (not blocking).
-export async function danielSays(roleplayId: number, text: string) {
-  const turnId = addTurn(roleplayId, "daniel", text);
+export async function danielSays(roleplayId: number, text: string, spoken = false) {
+  const turnId = addTurn(roleplayId, "daniel", text, spoken);
   const rp = getDb().prepare("SELECT max_turns FROM roleplays WHERE id = ?").get(roleplayId) as Row;
   const line = await personaSays(roleplayId);
   const done = turns(roleplayId).filter((t) => t.who === "persona").length >= Number(rp.max_turns);
@@ -229,7 +234,9 @@ export async function finishRoleplay(roleplayId: number): Promise<RoleplayFeedba
   const pending = [...(scoring.get(roleplayId) ?? [])];
   if (pending.length) await Promise.race([Promise.all(pending), new Promise((r) => setTimeout(r, 5000))]);
   const all = turns(roleplayId);
-  const transcript = all.map((t) => `${t.who === "persona" ? scene.persona.name : "Daniel"}: ${t.text}`).join("\n");
+  const transcript = all
+    .map((t) => `${t.who === "persona" ? scene.persona.name : t.spoken ? "Daniel (spoken)" : "Daniel (typed)"}: ${t.text}`)
+    .join("\n");
   const personaLines = all.filter((t) => t.who === "persona");
 
   const [feedbackText, qa] = await Promise.all([
@@ -237,7 +244,7 @@ export async function finishRoleplay(roleplayId: number): Promise<RoleplayFeedba
       {
         role: "system",
         content: `You are a friendly Spanish tutor. Daniel (German, A1 beginner, learning Mexican Spanish) just finished this role-play. His goal: ${scene.goal}
-Give short feedback in English, in exactly this format. FIX lines (at most 2) are only for real Spanish mistakes in Daniel's own lines (grammar, word choice, unnatural phrasing). If a line of his is correct Spanish, it gets no FIX line, even if he could have answered more or differently. No FIX lines at all if there were no mistakes. Plain text, no Markdown.
+Give short feedback in English, in exactly this format. FIX lines (at most 2) are only for real Spanish mistakes in Daniel's own lines (grammar, word choice, unnatural phrasing). Lines marked "(spoken)" were transcribed by speech recognition: their punctuation, capital letters and accents come from the recognizer, so never correct those. If a line of his is correct Spanish, it gets no FIX line, even if he could have answered more or differently. No FIX lines at all if there were no mistakes. Plain text, no Markdown.
 WELL: one specific thing he did well
 FIX: what he said → a more correct or natural version | why, in a few words
 TAKEAWAY: one useful Mexican phrase from this scene — its meaning`,
@@ -257,8 +264,17 @@ TAKEAWAY: one useful Mexican phrase from this scene — its meaning`,
   const words = prons.flatMap((p) => p.words).filter((w) => w.score < 70);
   const met = queueMetItems(personaLines.map((t) => t.text).join(" "));
 
+  // Drop "fixes" that only change punctuation/capitals (always) or accents (in spoken turns).
+  const parsed = parseFeedback(feedbackText);
+  const danielTurns = all.filter((t) => t.who === "daniel");
+  parsed.fixes = parsed.fixes.filter((f) => {
+    const turn = danielTurns.find((t) => foldText(t.text, false).includes(foldText(f.said, false)));
+    const keepAccents = turn ? !turn.spoken : false;
+    return foldText(f.said, keepAccents) !== foldText(f.better, keepAccents);
+  });
+
   const feedback: RoleplayFeedback = {
-    ...parseFeedback(feedbackText),
+    ...parsed,
     personaNotes: qa.filter((r) => !r.ok).map((r) => ({ text: personaLines[r.index].text, issue: r.issue ?? "", fix: r.fix })),
     weakWords: words.sort((a, b) => a.score - b.score).slice(0, 6).map((w) => ({ word: w.word, score: w.score })),
     pronScore: prons.length ? Math.round(prons.reduce((a, p) => a + p.pronScore, 0) / prons.length) : null,

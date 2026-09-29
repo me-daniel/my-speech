@@ -1,8 +1,8 @@
 import { glossLine, type Gloss } from "@/lib/gloss";
 
 // POST { text } → Gloss (word-by-word meaning + literal English). Cached per server.
-const g = globalThis as unknown as { __glosses?: Map<string, Gloss> };
-const cache = (g.__glosses ??= new Map());
+const g = globalThis as unknown as { __glosses2?: Map<string, Gloss> };
+const cache = (g.__glosses2 ??= new Map()); // v2: sentence-by-sentence format
 
 export async function POST(req: Request) {
   const { text } = (await req.json()) as { text?: string };

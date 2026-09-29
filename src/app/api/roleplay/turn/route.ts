@@ -17,7 +17,7 @@ export async function POST(req: Request) {
   }
   if (!text) return Response.json({ error: "Didn't catch that" }, { status: 422 });
   try {
-    const { turnId, line, done } = await danielSays(roleplayId, text.slice(0, 400));
+    const { turnId, line, done } = await danielSays(roleplayId, text.slice(0, 400), !!wav);
     if (wav) {
       const scoring = scoreTurn(roleplayId, turnId, wav, text);
       after(() => scoring);

@@ -6,7 +6,7 @@ import type { RoleplayFeedback } from "@/lib/roleplay";
 import type { LessonRoleplay } from "@/lib/types";
 import { FlagButton } from "./FlagButton";
 import { GlossView } from "./TranslateButton";
-import type { Gloss } from "@/lib/gloss";
+import type { Gloss } from "@/lib/glossPrompt";
 import { scoreColor } from "./ListenRepeat";
 
 interface Bubble {

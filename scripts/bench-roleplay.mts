@@ -20,7 +20,7 @@ const ALL: Candidate[] = [
   { label: "gemini-3.8-flash low", slug: "google/gemini-3.8-flash", reasoning: { effort: "low" } },
   { label: "gemini-3.8-flash minimal", slug: "google/gemini-3.8-flash", reasoning: { effort: "minimal" } },
   { label: "haiku-4.5", slug: "anthropic/claude-haiku-4.5" },
-  { label: "gpt-5.6-luna low", slug: "openai/gpt-5.6-luna", reasoning: { effort: "low" } },
+  { label: "gpt-6-luna none", slug: "openai/gpt-6-luna", reasoning: { effort: "none" } },
   { label: "mimo-v2.6-flash low", slug: "xiaomi/mimo-v2.6-flash", reasoning: { effort: "low" } },
   { label: "deepseek-v4.1-flash", slug: "deepseek/deepseek-v4.1-flash", reasoning: { effort: "low" } },
   // DeepSeek V4.1 Flash pinned to single providers, with reasoning off and on (low).

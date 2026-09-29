@@ -3,7 +3,7 @@
 export const MODELS = {
   // Role-play personas. Benchmarks 2026-09-29 (npm run bench:roleplay, 16 calls each, full reply):
   //   DeepSeek V4.1 Flash @ Makora, reasoning off: 0.5 s / p90 1.0 s, 0 QA flags, natural ·
-  //   Gemini 3.8 Flash low 2.0 / 2.4 s, warmest · GPT-5.6 Luna low 1.1 / 1.3 s, flatter ·
+  //   Gemini 3.8 Flash low 2.0 / 2.4 s, warmest · GPT-Luna low 1.1 / 1.3 s, flatter ·
   //   Sonnet 5.5 low 1.7 / 4.2 s · Inkling@Together 0.7 / 1.7 s but 8/16 lines flagged (e.g. Memo "amiga").
   //   DeepSeek with reasoning (low) was 2–5× slower and no better.
   conversation: {
@@ -29,7 +29,11 @@ export const MODELS = {
   answerJudge: { slug: "google/gemini-3.8-flash", reasoning: { effort: "low" } },
   // Checks generated Spanish (planner sentences, role-play lines) for errors a beginner can't spot.
   qa: { slug: "google/gemini-3.8-flash", reasoning: { effort: "low" } },
-  // Role-play helpers (translate Memo's line, suggest an answer): must be quick.
+  // ❓ word-by-word translations. Test 2026-09-29 (4 sentences × 2): GPT-6 Luna, reasoning none: 1.8 s median,
+  //   2.4 s max, $0.00009 (with reasoning low: 3.5 s) · Gemini 3.8 Flash low 2.8 s, $0.0012 ·
+  //   Gemini 3.5 Flash-Lite 1.4 s but errors ("con ella" → "with it"). Use current model generations only.
+  translator: { slug: "openai/gpt-6-luna", reasoning: { effort: "none" } },
+  // Role-play helper (suggest an answer): must be quick.
   helper: { slug: "google/gemini-3.8-flash", reasoning: { effort: "low" } },
   // Reviews a session afterwards and makes at most 2 small changes to the prompt notes.
   reviewer: { slug: "anthropic/claude-opus-5.5", reasoning: { effort: "medium" } },

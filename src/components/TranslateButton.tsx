@@ -1,8 +1,8 @@
 "use client";
 import { useState } from "react";
-import type { Gloss } from "@/lib/gloss";
+import type { Gloss } from "@/lib/glossPrompt";
 
-// ❓ on a Spanish sentence: each word with its meaning, then English that follows the Spanish structure.
+// ❓ on Spanish: sentence by sentence, each word with its meaning underneath, then the sentence in English.
 export function TranslateButton({ text, align = "center" }: { text: string; align?: "center" | "start" }) {
   const [gloss, setGloss] = useState<Gloss | "loading" | "error" | null>(null);
   if (gloss && gloss !== "loading") {
@@ -29,17 +29,22 @@ export function TranslateButton({ text, align = "center" }: { text: string; alig
 }
 
 export function GlossView({ gloss, align = "center" }: { gloss: Gloss; align?: "center" | "start" }) {
+  const center = align === "center";
   return (
-    <div className={`space-y-1.5 ${align === "center" ? "text-center" : ""}`}>
-      <div className={`flex flex-wrap gap-x-3 gap-y-1.5 ${align === "center" ? "justify-center" : ""}`}>
-        {gloss.words.map((w, i) => (
-          <span key={i} className="inline-flex flex-col items-center leading-tight">
-            <span className="font-medium">{w.es}</span>
-            <span className="text-xs text-muted">{w.en}</span>
-          </span>
-        ))}
-      </div>
-      <p className="text-sm italic text-muted">“{gloss.literal}”</p>
+    <div className={`space-y-3 ${center ? "text-center" : ""}`}>
+      {gloss.sentences.map((s, i) => (
+        <div key={i} className="space-y-1">
+          <div className={`flex flex-wrap gap-x-2.5 gap-y-1 ${center ? "justify-center" : ""}`}>
+            {s.words.map((w, j) => (
+              <span key={j} className="inline-flex flex-col items-center leading-tight">
+                <span className="font-medium">{w.es}</span>
+                <span className="text-xs text-muted">{w.en}</span>
+              </span>
+            ))}
+          </div>
+          <p className="text-sm italic text-muted">{s.translation}</p>
+        </div>
+      ))}
     </div>
   );
 }
