@@ -183,14 +183,6 @@ export function scoreTurn(roleplayId: number, turnId: number, wav: ArrayBuffer, 
 
 // --- Help buttons ------------------------------------------------------------------------------------
 
-export async function translateLine(text: string): Promise<string> {
-  const res = await chat(MODELS.helper, [
-    { role: "system", content: "Translate the Mexican Spanish line into natural, simple English. Reply with the translation only." },
-    { role: "user", content: text },
-  ], { timeoutMs: 15_000 });
-  return res.content.trim();
-}
-
 const HINT_SCHEMA = {
   name: "hint",
   strict: true,

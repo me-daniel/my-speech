@@ -49,22 +49,41 @@ export async function runQa(
   }
 }
 
-// Planner practice sentences: use the fix for a flagged sentence if it still practises the item, else drop it.
+// Colombian items are part of the course on purpose (his girlfriend is Colombian), so the QA must know.
+function itemLabel(item: { es: string; en: string | null; region?: string; mx_equivalent?: string | null } | undefined): string {
+  if (!item) return "an item";
+  if (item.region === "CO") {
+    return `the Colombian item "${item.es}" (${item.en}; Mexican equivalent: ${item.mx_equivalent ?? "–"}) — Colombian words are expected here`;
+  }
+  return `"${item.es}" (${item.en})`;
+}
+
+// Planner output: practice sentences and English hints. A flagged sentence is replaced by its fix if that
+// still practises the item, else dropped; a flagged hint is replaced by its corrected version or dropped.
 export async function reviewPlanSentences(plan: NextLesson, input: PlannerInput, forSession: number): Promise<NextLesson> {
   const byId = new Map([...input.unseenUnitItems, ...input.dueItems].map((i) => [i.id, i]));
-  const idx = plan.exercises.map((e, i) => (e.say_text ? i : -1)).filter((i) => i >= 0);
-  const lines: QaLine[] = idx.map((i) => {
-    const e = plan.exercises[i];
+  const targets: { i: number; field: "say_text" | "hint_en" }[] = [];
+  const lines: QaLine[] = [];
+  plan.exercises.forEach((e, i) => {
     const item = byId.get(e.item_id);
-    return { text: e.say_text!, context: `practice sentence for "${item?.es}" (${item?.en}), said by Daniel` };
+    if (e.say_text) {
+      targets.push({ i, field: "say_text" });
+      lines.push({ text: e.say_text, context: `practice sentence for ${itemLabel(item)}, said by Daniel` });
+    }
+    if (e.hint_en) {
+      targets.push({ i, field: "hint_en" });
+      lines.push({ text: e.hint_en, context: `hint for ${itemLabel(item)}, in English, shown to a German learner` });
+    }
   });
   const results = await runQa(lines, { source: "planner", sessionId: forSession });
   const exercises = plan.exercises.map((e) => ({ ...e }));
   for (const r of results) {
     if (r.ok) continue;
-    const e = exercises[idx[r.index]];
+    const { i, field } = targets[r.index];
+    const e = exercises[i];
     const item = byId.get(e.item_id);
-    e.say_text = r.fix && item && sayTextUsesItem(r.fix, item.es) ? r.fix : null;
+    if (field === "say_text") e.say_text = r.fix && item && sayTextUsesItem(r.fix, item.es) ? r.fix : null;
+    else e.hint_en = r.fix?.trim() || null;
   }
   return { ...plan, exercises };
 }
@@ -147,13 +166,14 @@ const REVIEW_SCHEMA = {
 } as const;
 
 const REVIEW_SYSTEM = `You maintain a short list of prompt notes for a Spanish practice app used by one learner, Daniel (German beginner, learning Mexican Spanish of young people in Guadalajara).
-Models in the app write practice sentences (planner) and play conversation partners (roleplay). Fixed core rules already cover register (tú/usted/ustedes, never vosotros), Mexican vs Spain/Colombian vocabulary and beginner level; you cannot change those.
+Models in the app write practice sentences (planner) and play conversation partners (roleplay).
+Items tagged Colombian (region CO, e.g. chévere, paila, ¿qué más?, parce) are part of the course on purpose — his girlfriend is Colombian. Sentences for those items must use them; never add notes against them, even if a QA flag complained. Fixed core rules already cover register (tú/usted/ustedes, never vosotros), Mexican vs Spain/Colombian vocabulary and beginner level; you cannot change those.
 Look at the session evidence and decide whether a SMALL adjustment to the notes would prevent a real, recurring problem.
 - Make at most ${MAX_CHANGES} changes; usually zero. Never change notes for one-off slips that the QA check already caught and fixed.
 - A note is one concrete instruction (max 200 characters) for the model that caused the problem, with the evidence quoted.
 - Prefer editing or removing an existing note over adding a new one. There may be at most ${MAX_NOTES} notes.
 - Remove a note if the evidence shows it causes problems.
-- Also list up to 2 concrete mistakes from this session as pitfall test cases (bad line, better line, why), only if there were real mistakes.`;
+- Also list up to 2 concrete mistakes from this session as pitfall test cases (bad line, better line, why), only if there were real mistakes. A pitfall must be wrong on its own, without the surrounding conversation, because it tests a check that sees single lines; the context must say who says it and, for Colombian items, that they are Colombian.`;
 
 export function lessonHasSignals(sessionId: number): boolean {
   const db = getDb();

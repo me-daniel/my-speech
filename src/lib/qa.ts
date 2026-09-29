@@ -46,7 +46,9 @@ For each line decide if it is fine to learn from. Flag it (ok=false) only for re
 - a grammar mistake (ser/estar, gender, agreement, conjugation, word order)
 - wrong register for the context (e.g. "ustedes" to one person, tú/usted mixed in one conversation, too formal for young friends)
 - vocabulary that isn't Mexican (Spain-only or, outside Colombian contexts, Colombian)
-- clearly unnatural phrasing that a Mexican wouldn't say
+- clearly unnatural phrasing that a Mexican wouldn't say, including a sentence whose parts don't make sense together as one thing a person would say
+Lines whose context says "hint" are English tips about a Spanish word for a German speaker: flag them only if they are factually wrong (e.g. Spanish h is always silent, so "hay" sounds like German "Ei", not "Hai"; b and v sound the same). For a flagged hint, "fix" is the corrected hint in English.
+If the context says an item is Colombian, the Colombian word is expected there: don't flag it for not being Mexican.
 Don't flag style preferences or lines that are simply basic. For a flagged line give "issue" (one short English sentence) and "fix" (the corrected Spanish, as close to the original as possible). For fine lines, issue and fix are null.
 
 ${LANGUAGE_RULES}`;

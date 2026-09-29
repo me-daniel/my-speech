@@ -76,7 +76,7 @@ Rules:
 - Respect his latest feedback when choosing new items and exercises.
 - If last_session went badly (under 60% correct or average pronunciation under 50), that outweighs earlier feedback like "too easy": at most 1 new item, mostly review of what he just missed.
 - "say_text": for listen_repeat, a short natural Mexican Spanish phrase or sentence (2–8 words) that contains the item and gives it context, e.g. "¿De dónde eres?" for dónde. Use null rather than repeating the bare item. Only use words from "Words Daniel knows" or from this lesson.
-- "hint_en": optional short English hint for Daniel (pronunciation tips may compare to German), else null.
+- "hint_en": optional short English hint for Daniel, else null. Pronunciation tips only when you're sure, and they may compare to German: h is always silent ("hay" sounds like German "Ei"), b and v sound the same, ll and y sound like German "j", j sounds like German "ch" in "Bach", r is a single tap and rr is rolled.
 - "focus": what this lesson works on, addressed to Daniel ("Today: …"), max 15 words. Never mention these rules, item lists or what isn't available.
 - If "lesson_before_this" is given, that lesson happens first and its new items are already in due_items. Don't repeat its exercises one-to-one: vary exercise types and sentences.
 - Never change the unit order or the learner profile.

@@ -5,12 +5,14 @@ import { startRecording, type Recording } from "@/lib/recorder";
 import type { RoleplayFeedback } from "@/lib/roleplay";
 import type { LessonRoleplay } from "@/lib/types";
 import { FlagButton } from "./FlagButton";
+import { GlossView } from "./TranslateButton";
+import type { Gloss } from "@/lib/gloss";
 import { scoreColor } from "./ListenRepeat";
 
 interface Bubble {
   who: "persona" | "daniel";
   text: string;
-  en?: string; // translation, once asked for
+  gloss?: Gloss | null; // word-by-word meaning, once asked for (null = unavailable)
 }
 
 type Phase = "starting" | "yourTurn" | "recording" | "sending" | "done" | "loadingFeedback" | "feedback";
@@ -122,13 +124,13 @@ export function Roleplay({
   };
 
   const translate = async (i: number) => {
-    const res = await fetch("/api/roleplay/help", {
+    const res = await fetch("/api/translate", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ kind: "translate", text: bubbles[i].text }),
-    });
-    const en = res.ok ? ((await res.json()) as { en: string }).en : "(translation unavailable)";
-    setBubbles((b) => b.map((x, j) => (j === i ? { ...x, en } : x)));
+      body: JSON.stringify({ text: bubbles[i].text }),
+    }).catch(() => null);
+    const gloss = res?.ok ? ((await res.json()) as Gloss) : null;
+    setBubbles((b) => b.map((x, j) => (j === i ? { ...x, gloss } : x)));
   };
 
   const askHint = async () => {
@@ -174,11 +176,12 @@ export function Roleplay({
             <div key={i} className="card max-w-[85%] self-start space-y-2 p-4">
               <p className="text-xs font-semibold text-muted">{persona.name}</p>
               <p className="text-lg">{b.text}</p>
-              {b.en && <p className="text-sm italic text-muted">{b.en}</p>}
+              {b.gloss && <GlossView gloss={b.gloss} align="start" />}
+              {b.gloss === null && <p className="text-sm text-muted">(translation unavailable)</p>}
               <div className="flex items-center gap-3 text-sm">
                 <button onClick={() => say(b.text)} aria-label="Play again">🔊</button>
                 <button onClick={() => say(b.text, true)} aria-label="Play slowly">🐢</button>
-                {!b.en && (
+                {b.gloss === undefined && (
                   <button onClick={() => translate(i)} aria-label="What does it mean?">
                     ❓
                   </button>

@@ -139,7 +139,11 @@ export function Flashcard({
             <p className="text-center text-2xl">{esFirst ? item.en : item.es}</p>
             {!esFirst && <PlayButtons text={say} region={item.region} />}
             <ItemDetails item={item} />
-            {exercise.hint && <p className="text-center text-sm text-muted">💡 {exercise.hint}</p>}
+            {exercise.hint && (
+              <p className="text-center text-sm text-muted">
+                💡 {exercise.hint} <FlagButton source="hint" text={exercise.hint} context={`hint for ${item.es}`} sessionId={sessionId} />
+              </p>
+            )}
           </>
         )}
       </div>

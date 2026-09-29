@@ -1,4 +1,5 @@
 import type { Item } from "@/lib/types";
+import { TranslateButton } from "./TranslateButton";
 
 export function RegionTag({ item }: { item: Item }) {
   if (item.region !== "CO") return null;
@@ -19,7 +20,12 @@ export function RegionTag({ item }: { item: Item }) {
 export function ItemDetails({ item }: { item: Item }) {
   return (
     <div className="space-y-2 text-center">
-      {item.example_es && <p className="italic text-muted">“{item.example_es}”</p>}
+      {item.example_es && (
+        <>
+          <p className="italic text-muted">“{item.example_es}”</p>
+          <TranslateButton key={item.example_es} text={item.example_es} />
+        </>
+      )}
       {item.notes && <p className="text-sm text-muted">💡 {item.notes}</p>}
     </div>
   );

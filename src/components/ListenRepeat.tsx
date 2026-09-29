@@ -6,6 +6,7 @@ import { speakable } from "@/lib/text";
 import type { Exercise, Grade, PronunciationResult, WordScore } from "@/lib/types";
 import { FlagButton } from "./FlagButton";
 import { RegionTag } from "./ItemBadges";
+import { TranslateButton } from "./TranslateButton";
 import { PlayButtons } from "./PlayButton";
 
 type Phase = "idle" | "recording" | "scoring" | "scored" | "selfgrade";
@@ -38,9 +39,16 @@ export function ListenRepeat({
   onSkip: () => void;
 }) {
   const { item } = exercise;
-  const text = exercise.sayText || (exercise.useExample && item.example_es ? item.example_es : speakable(item.es));
+  const word = speakable(item.es);
+  const sentence = exercise.sayText || (exercise.useExample && item.example_es ? item.example_es : null);
+  // A new word is said on its own first; its practice sentence follows as a second step.
+  const twoStep = exercise.isNew && azure && !!sentence && sentence !== word;
+  const [stage, setStage] = useState<"word" | "sentence">(twoStep ? "word" : "sentence");
+  const text = stage === "word" ? word : (sentence ?? word);
+  const isSentence = text !== word;
   // For a sentence, remind him which item it practises; for the bare item, show its meaning.
-  const translation = text === speakable(item.es) ? item.en : `${item.es} = ${item.en}`;
+  const translation = isSentence ? `${item.es} = ${item.en}` : item.en;
+  const wordResult = useRef<PronunciationResult | null>(null);
   const [phase, setPhase] = useState<Phase>("idle");
   const [result, setResult] = useState<PronunciationResult | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -83,6 +91,23 @@ export function ListenRepeat({
     }
   };
 
+  // Word done → the same word in its practice sentence (he taps to speak; the sentence plays first).
+  const toSentence = () => {
+    wordResult.current = result;
+    setStage("sentence");
+    setResult(null);
+    setOpenWord(null);
+    setPhase("idle");
+    void playSpanish(sentence!, item.region);
+  };
+
+  // One attempt for the item: graded on the word; both recordings feed the sound stats.
+  const finish = (sentenceResult: PronunciationResult | null) => {
+    const w = wordResult.current;
+    if (!w) return onDone(gradeFromScore(sentenceResult!.pronScore), sentenceResult);
+    onDone(gradeFromScore(w.pronScore), sentenceResult ? { ...w, words: [...w.words, ...sentenceResult.words] } : w);
+  };
+
   const retry = () => {
     setError(null);
     setOpenWord(null);
@@ -108,7 +133,9 @@ export function ListenRepeat({
 
   return (
     <div className="flex flex-1 flex-col gap-6">
-      <p className="text-center text-sm font-medium uppercase tracking-wide text-muted">Listen and repeat</p>
+      <p className="text-center text-sm font-medium uppercase tracking-wide text-muted">
+        {twoStep && stage === "sentence" ? "Now in a sentence" : "Listen and repeat"}
+      </p>
       <div className="card flex flex-col items-center gap-4 py-8">
         {phase === "scored" && result ? (
           <p className="text-center text-3xl font-semibold leading-snug">
@@ -128,10 +155,15 @@ export function ListenRepeat({
           <p className="text-center text-3xl font-semibold leading-snug">{text}</p>
         )}
         {translation && <p className="text-center text-muted">{translation}</p>}
-        {exercise.sayText && (
-          <FlagButton source="planner" text={exercise.sayText} context={`practice sentence for ${item.es}`} sessionId={sessionId} />
+        {isSentence && <TranslateButton key={text} text={text} />}
+        {isSentence && exercise.sayText === text && (
+          <FlagButton source="planner" text={text} context={`practice sentence for ${item.es}`} sessionId={sessionId} />
         )}
-        {exercise.hint && <p className="text-center text-sm text-muted">💡 {exercise.hint}</p>}
+        {exercise.hint && (
+          <p className="text-center text-sm text-muted">
+            💡 {exercise.hint} <FlagButton source="hint" text={exercise.hint} context={`hint for ${item.es}`} sessionId={sessionId} />
+          </p>
+        )}
         <RegionTag item={item} />
         <PlayButtons text={text} region={item.region} />
       </div>
@@ -156,8 +188,11 @@ export function ListenRepeat({
             <button className="btn-secondary" onClick={retry}>
               Try again
             </button>
-            <button className="btn-primary" onClick={() => onDone(gradeFromScore(result.pronScore), result)}>
-              Continue
+            <button
+              className="btn-primary"
+              onClick={() => (twoStep && stage === "word" ? toSentence() : twoStep ? finish(result) : onDone(gradeFromScore(result.pronScore), result))}
+            >
+              {twoStep && stage === "word" ? "Now in a sentence →" : "Continue"}
             </button>
           </div>
         )}
@@ -173,7 +208,12 @@ export function ListenRepeat({
             </div>
           </div>
         )}
-        {(phase === "idle" || phase === "recording") && (
+        {twoStep && stage === "sentence" && phase === "idle" && (
+          <button className="w-full text-sm text-muted underline" onClick={() => finish(null)}>
+            Skip the sentence
+          </button>
+        )}
+        {(phase === "idle" || phase === "recording") && !(twoStep && stage === "sentence") && (
           <button className="w-full text-sm text-muted underline" onClick={onSkip}>
             Can’t speak right now – skip
           </button>

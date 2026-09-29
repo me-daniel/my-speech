@@ -1,14 +1,92 @@
 [
-  { "context": "Memo (young friend) to Daniel alone, addressing him with tú", "bad": "¿Cómo están ustedes?", "better": "¿Cómo estás?", "why": "ustedes is plural; to one friend use tú" },
-  { "context": "Memo (young friend) to Daniel and his girlfriend, addressing him with tú", "bad": "¿Vosotros queréis tacos?", "better": "¿Ustedes quieren tacos?", "why": "Mexico never uses vosotros" },
-  { "context": "Fer (young friend) to Daniel, addressing him with tú", "bad": "Vale, nos vemos a las ocho.", "better": "Sale, nos vemos a las ocho.", "why": "vale is Spain; Mexicans say sale / va / órale" },
-  { "context": "Memo (young friend) to Daniel, addressing him with tú", "bad": "Vamos a coger el autobús.", "better": "Vamos a tomar el camión.", "why": "coger is vulgar in Mexico; the bus is el camión" },
-  { "context": "Fer (young friend) to Daniel, addressing him with tú", "bad": "¿Cómo está usted, Daniel?", "better": "¿Cómo estás, Daniel?", "why": "usted is far too formal between young friends" },
-  { "context": "practice sentence for \"estar\" (to be, state/place), said by Daniel", "bad": "Soy cansado.", "better": "Estoy cansado.", "why": "tiredness is a state: estar" },
-  { "context": "practice sentence for \"tener\" (to have), said by Daniel", "bad": "Tengo muy hambre.", "better": "Tengo mucha hambre.", "why": "hambre is a noun: mucha, not muy" },
-  { "context": "Memo (young Mexican friend) to Daniel at a taquería, addressing him with tú", "bad": "¡Qué chimba de tacos, parce!", "better": "¡Qué ricos tacos, güey!", "why": "chimba and parce are Colombian, not what a Mexican says" },
-  { "context": "Don Chuy (older waiter) to Daniel, addressing him with usted", "bad": "¿Qué va a tomar? ¿Quieres una chela?", "better": "¿Qué va a tomar? ¿Quiere una cerveza?", "why": "mixes usted and tú in one turn" },
-  { "context": "Memo (young friend) to Daniel, addressing him with tú", "bad": "Mi ordenador no funciona.", "better": "Mi computadora no funciona.", "why": "ordenador is Spain; Mexico says computadora" },
-  { "context": "practice sentence for \"agua\" (water), said by Daniel", "bad": "La agua está fría.", "better": "El agua está fría.", "why": "agua takes el in the singular" },
-  { "context": "Fer (young friend) to Daniel, addressing him with tú", "bad": "¿Tienes un móvil nuevo?", "better": "¿Tienes un celular nuevo?", "why": "móvil is Spain; Mexico says celular" }
+  {
+    "context": "Memo (young friend) to Daniel alone, addressing him with tú",
+    "bad": "¿Cómo están ustedes?",
+    "better": "¿Cómo estás?",
+    "why": "ustedes is plural; to one friend use tú"
+  },
+  {
+    "context": "Memo (young friend) to Daniel and his girlfriend, addressing him with tú",
+    "bad": "¿Vosotros queréis tacos?",
+    "better": "¿Ustedes quieren tacos?",
+    "why": "Mexico never uses vosotros"
+  },
+  {
+    "context": "Fer (young friend) to Daniel, addressing him with tú",
+    "bad": "Vale, nos vemos a las ocho.",
+    "better": "Sale, nos vemos a las ocho.",
+    "why": "vale is Spain; Mexicans say sale / va / órale"
+  },
+  {
+    "context": "Memo (young friend) to Daniel, addressing him with tú",
+    "bad": "Vamos a coger el autobús.",
+    "better": "Vamos a tomar el camión.",
+    "why": "coger is vulgar in Mexico; the bus is el camión"
+  },
+  {
+    "context": "Fer (young friend) to Daniel, addressing him with tú",
+    "bad": "¿Cómo está usted, Daniel?",
+    "better": "¿Cómo estás, Daniel?",
+    "why": "usted is far too formal between young friends"
+  },
+  {
+    "context": "practice sentence for \"estar\" (to be, state/place), said by Daniel",
+    "bad": "Soy cansado.",
+    "better": "Estoy cansado.",
+    "why": "tiredness is a state: estar"
+  },
+  {
+    "context": "practice sentence for \"tener\" (to have), said by Daniel",
+    "bad": "Tengo muy hambre.",
+    "better": "Tengo mucha hambre.",
+    "why": "hambre is a noun: mucha, not muy"
+  },
+  {
+    "context": "Memo (young Mexican friend) to Daniel at a taquería, addressing him with tú",
+    "bad": "¡Qué chimba de tacos, parce!",
+    "better": "¡Qué ricos tacos, güey!",
+    "why": "chimba and parce are Colombian, not what a Mexican says"
+  },
+  {
+    "context": "Don Chuy (older waiter) to Daniel, addressing him with usted",
+    "bad": "¿Qué va a tomar? ¿Quieres una chela?",
+    "better": "¿Qué va a tomar? ¿Quiere una cerveza?",
+    "why": "mixes usted and tú in one turn"
+  },
+  {
+    "context": "Memo (young friend) to Daniel, addressing him with tú",
+    "bad": "Mi ordenador no funciona.",
+    "better": "Mi computadora no funciona.",
+    "why": "ordenador is Spain; Mexico says computadora"
+  },
+  {
+    "context": "practice sentence for \"agua\" (water), said by Daniel",
+    "bad": "La agua está fría.",
+    "better": "El agua está fría.",
+    "why": "agua takes el in the singular"
+  },
+  {
+    "context": "Fer (young friend) to Daniel, addressing him with tú",
+    "bad": "¿Tienes un móvil nuevo?",
+    "better": "¿Tienes un celular nuevo?",
+    "why": "móvil is Spain; Mexico says celular"
+  },
+  {
+    "context": "hint for \"hay\" (there is/are), in English, shown to a German learner",
+    "bad": "Pronounced like German 'Hai'.",
+    "better": "Sounds like German 'Ei' – the h is silent.",
+    "why": "Spanish h is always silent"
+  },
+  {
+    "context": "hint for \"vaso\" (glass), in English, shown to a German learner",
+    "bad": "The v is pronounced like the German w.",
+    "better": "The v sounds like a soft b – Spanish b and v sound the same.",
+    "why": "Spanish v is a b sound, never a German w"
+  },
+  {
+    "context": "practice sentence for the Colombian item \"chévere\" (cool, great; Mexican equivalent: chido/padre) — Colombian words are expected here, said by Daniel",
+    "bad": "¡Qué chévere estás!",
+    "better": "¡Qué chévere!",
+    "why": "chévere describes things or situations, not how someone is; and here the Colombian word itself is correct"
+  }
 ]
