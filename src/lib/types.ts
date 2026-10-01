@@ -29,7 +29,7 @@ export interface CoursePlan {
   week3_roleplays: string[];
 }
 
-export type ExerciseType = "flashcard_es_en" | "flashcard_en_es" | "listen_repeat";
+export type ExerciseType = "flashcard_es_en" | "flashcard_en_es" | "listen_repeat" | "speak_en_es" | "build_sentence";
 
 export interface Exercise {
   type: ExerciseType;
@@ -37,6 +37,8 @@ export interface Exercise {
   isNew: boolean;
   useExample?: boolean; // speak the example sentence instead of the bare word
   sayText?: string | null; // planner-written Spanish to speak instead of the item
+  sayTextEn?: string | null; // its English (for "say it in Spanish" and "build the sentence")
+  distractors?: string[]; // extra word tiles for "build the sentence"
   hint?: string | null;
 }
 
@@ -54,6 +56,7 @@ export interface Lesson {
 export interface LessonRoleplay {
   sceneId: string;
   kind: "short" | "milestone";
+  mode: "guided" | "free"; // first meeting of a scene is guided (pick replies), later ones free
   maxTurns: number;
   title: string;
   goal: string;

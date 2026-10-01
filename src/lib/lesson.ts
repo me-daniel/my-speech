@@ -78,8 +78,9 @@ export function ruleBasedLesson(now = new Date()): LessonDraft {
     : [];
 
   const exercises: Exercise[] = [];
-  const reviewExercises: Exercise[] = reviewItems.map((item, i) => ({
-    type: weakPron.has(item.id) || i % 2 === 0 ? "listen_repeat" : "flashcard_en_es",
+  // Reviews are mostly production ("say it in Spanish"); repeating only for weak pronunciation.
+  const reviewExercises: Exercise[] = reviewItems.map((item) => ({
+    type: weakPron.has(item.id) ? "listen_repeat" : "speak_en_es",
     item,
     isNew: false,
     useExample: (seenCount.get(item.id) ?? 0) >= 2 && !!item.example_es,

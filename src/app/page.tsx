@@ -85,6 +85,10 @@ export default async function Home() {
         </ol>
             </section>
 
+      <Link href="/me" className="card block text-center font-medium">
+        🙋 About me – your own small-talk phrases
+      </Link>
+
       <Link href="/notes" className="text-center text-sm text-muted underline">
         Prompt notes &amp; quality checks
       </Link>

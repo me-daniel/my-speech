@@ -21,6 +21,7 @@ import {
 import { chat, type ModelConfig } from "@/lib/openrouter";
 import { activeNotes, reviewPlanSentences } from "@/lib/review";
 import { pickRoleplay } from "@/lib/roleplay";
+import { sceneMode } from "@/lib/scenePrep";
 import { sceneById } from "@/data/scenes";
 import type { Exercise, Item, Lesson, LessonRoleplay } from "@/lib/types";
 import {
@@ -48,7 +49,7 @@ interface StoredPlan {
 const g = globalThis as unknown as { __planner?: { generation: Map<number, number>; inflight: Map<number, Promise<void>> } };
 const planner = (g.__planner ??= { generation: new Map(), inflight: new Map() });
 
-const WAIT_FOR_PLAN_MS = 12_000;
+const WAIT_FOR_PLAN_MS = 15_000; // a quick re-plan takes ~8 s plus ~4 s for the quality check
 // How far ahead "due" reaches: the next lesson starts in ~1 minute, the one after in ~10.
 const LOOKAHEAD_MIN: Record<Kind, number> = { quick: 5, ahead: 20 };
 
@@ -211,6 +212,14 @@ export function planAfterLesson(sessionId: number, replanNext: boolean): Promise
   return Promise.all([quick, ahead]).then(() => undefined);
 }
 
+// Two known single words that aren't in the sentence, as extra tiles.
+function pickDistractors(sentence: string, known: string[]): string[] {
+  const fold = (s: string) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  const inSentence = new Set(fold(sentence).replace(/[¿?¡!.,;:…]/g, " ").split(/\s+/));
+  const pool = known.filter((w) => /^[a-záéíóúñü]+$/i.test(w) && w.length > 1 && !inSentence.has(fold(w)));
+  return pool.sort(() => Math.random() - 0.5).slice(0, 2);
+}
+
 function nextLessonId(): number {
   const r = getDb().prepare("SELECT COALESCE(MAX(id), 0) + 1 AS n FROM sessions").get() as { n: number };
   return Number(r.n);
@@ -233,18 +242,25 @@ function lessonFromPlan(stored: StoredPlan): Omit<Lesson, "sessionId"> | null {
   const unseen = unseenIds();
   const items = new Map(itemsByIds([...new Set(stored.plan.exercises.map((e) => e.item_id))]).map((i) => [i.id, i]));
   const exercises: Exercise[] = [];
+  const known = knownWords();
   for (const e of stored.plan.exercises) {
     const item = items.get(e.item_id) as Item | undefined;
     if (!item) continue;
     // A "new" item he has met since the plan was made becomes a review.
     const isNew = e.is_new && unseen.has(item.id);
     if (e.is_new && !isNew && e.type === "flashcard_es_en") continue;
+    const sayText = e.say_text && sayTextUsesItem(e.say_text, item.es) ? e.say_text : null;
+    const sayTextEn = sayText ? e.say_text_en : null;
+    // "Build the sentence" needs a sentence and its English; otherwise he says the item from memory.
+    const type = e.type === "build_sentence" && !(sayText && sayTextEn) ? "speak_en_es" : e.type;
     exercises.push({
-      type: e.type,
+      type,
       item,
       isNew,
-      sayText: e.say_text && sayTextUsesItem(e.say_text, item.es) ? e.say_text : null,
+      sayText,
+      sayTextEn,
       hint: e.hint_en,
+      ...(type === "build_sentence" && { distractors: pickDistractors(sayText!, known) }),
     });
   }
   if (exercises.length < 3) return null;
@@ -299,6 +315,7 @@ function roleplayFor(sessionId: number): LessonRoleplay | null {
   if (!plan || !scene) return null;
   return {
     ...plan,
+    mode: sceneMode(scene.id),
     title: scene.title,
     goal: scene.goal,
     persona: { name: scene.persona.name, voice: scene.persona.voice, region: scene.persona.region },

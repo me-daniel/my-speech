@@ -33,6 +33,10 @@ export const MODELS = {
   //   2.4 s max, $0.00009 (with reasoning low: 3.5 s) · Gemini 3.8 Flash low 2.8 s, $0.0012 ·
   //   Gemini 3.5 Flash-Lite 1.4 s but errors ("con ella" → "with it"). Use current model generations only.
   translator: { slug: "openai/gpt-6-luna", reasoning: { effort: "none" } },
+  // Writes his personal "About me" phrases: quality matters, runs rarely.
+  aboutMe: { slug: "google/gemini-3.8-flash", reasoning: { effort: "low" } },
+  // Scene warm-up phrases + guided dialogue, generated in the background during the lesson.
+  scenePrep: { slug: "google/gemini-3.8-flash", reasoning: { effort: "low" } },
   // Role-play helper (suggest an answer): must be quick.
   helper: { slug: "google/gemini-3.8-flash", reasoning: { effort: "low" } },
   // Reviews a session afterwards and makes at most 2 small changes to the prompt notes.

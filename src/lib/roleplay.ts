@@ -4,7 +4,7 @@ import "server-only";
 import { MODELS } from "@/config/app";
 import { SCENES, sceneById } from "@/data/scenes";
 import { assessPronunciation } from "@/lib/azure";
-import { getDb } from "@/lib/db";
+import { getDb, getDoc } from "@/lib/db";
 import { coursePlan, currentUnit, focusItems, knownWords, queueMetItems, unseenIds } from "@/lib/lesson";
 import { checkLevel, knownVocabulary } from "@/lib/level";
 import { chat } from "@/lib/openrouter";
@@ -109,11 +109,12 @@ async function personaSays(roleplayId: number): Promise<string> {
   const history = turns(roleplayId);
   const personaTurns = history.filter((t) => t.who === "persona").length;
   const last = personaTurns + 1 >= Number(rp.max_turns);
+  // Phrases from the scene warm-up count as known and are what the scene should use.
+  const warmup = (getDoc<{ sceneId: string; phrases: { es: string }[] }>(`scene_prep:${rp.session_id}`)?.phrases ?? []).map((p) => p.es);
+  const known = [...knownWords(), ...warmup];
+  const focus = [...warmup, ...(JSON.parse(rp.focus_words as string) as string[])];
   const messages: { role: "system" | "user" | "assistant"; content: string }[] = [
-    {
-      role: "system",
-      content: personaPrompt(scene, Number(rp.max_turns), knownWords(), JSON.parse(rp.focus_words as string), activeNotes("roleplay")),
-    },
+    { role: "system", content: personaPrompt(scene, Number(rp.max_turns), known, focus, activeNotes("roleplay")) },
   ];
   if (!history.length) messages.push({ role: "user", content: "(The scene starts. Say your first line.)" });
   for (const t of history) messages.push({ role: t.who === "persona" ? "assistant" : "user", content: t.text });
@@ -126,7 +127,7 @@ async function personaSays(roleplayId: number): Promise<string> {
   let line = cleanLine(res.content, scene.persona.name);
 
   // Models drift above his level; check in code and ask once for a simpler version if needed.
-  const vocab = knownVocabulary(knownWords());
+  const vocab = knownVocabulary(known);
   const names = [scene.persona.name, "Daniel"];
   const level = checkLevel(line, vocab, names);
   if (level.tooHard) {

@@ -27,7 +27,7 @@ export interface LevelResult {
   tooHard: boolean;
 }
 
-export const LEVEL_LIMITS = { unknownWords: 2, sentenceWords: 12, totalWords: 24 };
+export const LEVEL_LIMITS = { unknownWords: 1, sentenceWords: 12, totalWords: 24 };
 
 export function checkLevel(line: string, vocab: KnownVocabulary, names: string[] = []): LevelResult {
   const nameSet = new Set(names.map(fold));

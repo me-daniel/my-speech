@@ -19,7 +19,9 @@ const GRADES: { grade: Grade; label: string; cls: string }[] = [
 
 // What he answered: a verdict, or null when he tapped "Show me". `heard` is set when a spoken answer was
 // transcribed as something else but scoring his recording against the expected word showed he said it.
-type Result = { answer: string; verdict: Verdict; heard?: PronunciationResult } | null;
+// `pron`: his recording scored against the expected Spanish; `misheard`: recognition wrote something else but the
+// scoring showed he said it.
+type Result = { answer: string; verdict: Verdict; pron?: PronunciationResult | null; misheard?: boolean } | null;
 
 // Scoring a recording against the expected word: at or above this, he said the word (just imperfectly).
 // Test 2026-09-29: "Nubia"→novia 76, "clago"→claro 78; a different word ("casa") → 0 / omitted.
@@ -42,6 +44,9 @@ export function Flashcard({
 }) {
   const { item, type, isNew } = exercise;
   const esFirst = type === "flashcard_es_en";
+  // "Say it in Spanish": English shown, Spanish spoken; with a planner sentence, the whole sentence.
+  const speak = type === "speak_en_es";
+  const sentence = speak && exercise.sayText && exercise.sayTextEn ? { es: exercise.sayText, en: exercise.sayTextEn } : null;
   const [revealed, setRevealed] = useState(false);
   const [result, setResult] = useState<Result>(null);
   const [judged, setJudged] = useState<Judged>(null);
@@ -49,13 +54,14 @@ export function Flashcard({
   const [firstTry, setFirstTry] = useState<{ answer: string; spoken: boolean } | null>(null);
   const [checking, setChecking] = useState(false);
   const lastSpoken = useRef(false); // whether the answer being judged was spoken (told to the judge)
-  const say = speakable(item.es);
+  const say = sentence ? sentence.es : speakable(item.es);
 
   useEffect(() => {
     if (esFirst) void playSpanish(say, item.region);
   }, [esFirst, say, item.region]);
 
-  const expected = esFirst ? item.en ?? "" : item.es;
+  const expected = esFirst ? item.en ?? "" : sentence ? sentence.es : item.es;
+  const promptText = esFirst ? item.es : sentence ? sentence.en : item.en;
 
   const reveal = (r: Result, alreadyJudged: Judged = null) => {
     setResult(r);
@@ -70,26 +76,29 @@ export function Flashcard({
 
   // Speech recognition writes what it hears ("Nubia" for novia). Knowing the word counts, so score the
   // recording against the form he most likely meant; the sound-level result becomes pronunciation feedback.
-  const saidExpected = async (answer: string, wav: Blob): Promise<PronunciationResult | null> => {
+  const assess = async (answer: string, wav: Blob): Promise<PronunciationResult | null> => {
     const form = new FormData();
     form.append("audio", wav, "answer.wav");
-    form.append("reference", closestSpanishForm(answer, item.es));
+    form.append("reference", sentence ? sentence.es : closestSpanishForm(answer, item.es));
     const res = await fetch("/api/pronunciation", { method: "POST", body: form }).catch(() => null);
-    if (!res?.ok) return null;
-    const pron = (await res.json()) as PronunciationResult;
-    const said = pron.words.length > 0 && pron.words.every((w) => w.errorType !== "Omission" && w.score >= SAID_IT_MIN);
-    return said ? pron : null;
+    return res?.ok ? ((await res.json()) as PronunciationResult) : null;
   };
+  const saidIt = (pron: PronunciationResult) =>
+    sentence
+      ? pron.completeness >= 70 && pron.pronScore >= SAID_IT_MIN
+      : pron.words.length > 0 && pron.words.every((w) => w.errorType !== "Omission" && w.score >= SAID_IT_MIN);
 
   const submit = async (answer: string, spoken: boolean, wav?: Blob) => {
     const verdict = checkAnswer(answer, expected, esFirst ? "en" : "es");
-    if (verdict === "wrong" && spoken && wav && !esFirst && azure) {
+    let pron: PronunciationResult | null = null;
+    // Spoken Spanish is scored against what he meant to say: for "say it" always, otherwise when it didn't match.
+    if (spoken && wav && !esFirst && azure && (speak || verdict === "wrong")) {
       setChecking(true);
-      const heard = await saidExpected(answer, wav);
+      pron = await assess(answer, wav);
       setChecking(false);
-      if (heard) return reveal({ answer, verdict: "correct", heard });
+      if (verdict === "wrong" && pron && saidIt(pron)) return reveal({ answer, verdict: "correct", pron, misheard: true });
     }
-    if (verdict !== "wrong" || isNew || firstTry) return reveal({ answer, verdict });
+    if (verdict !== "wrong" || isNew || firstTry) return reveal({ answer, verdict, pron });
     // First wrong answer on a review: a synonym still counts; otherwise one more try, answer still hidden.
     setChecking(true);
     const j = await askJudge(answer);
@@ -106,7 +115,7 @@ export function Flashcard({
       body: JSON.stringify({
         spoken: lastSpoken.current,
         direction: esFirst ? "es_en" : "en_es",
-        prompt: esFirst ? item.es : item.en,
+        prompt: promptText,
         expected,
         notes: [item.notes, item.mx_equivalent && `Mexican equivalent: ${item.mx_equivalent}`].filter(Boolean).join("; ") || null,
         answer,
@@ -123,10 +132,10 @@ export function Flashcard({
   return (
     <div className="flex flex-1 flex-col gap-6">
       <p className="text-center text-sm font-medium uppercase tracking-wide text-muted">
-        {isNew ? "New word – what might it mean?" : esFirst ? "What does this mean?" : "How do you say…"}
+        {isNew ? "New word – what might it mean?" : esFirst ? "What does this mean?" : speak ? "Say it in Spanish" : "How do you say…"}
       </p>
       <div className="card flex flex-col items-center gap-4 py-10">
-        <p className="text-center text-3xl font-semibold">{esFirst ? item.es : item.en}</p>
+        <p className="text-center text-3xl font-semibold">{promptText}</p>
         <RegionTag item={item} />
         {esFirst && <PlayButtons text={say} region={item.region} />}
         {revealed && (
@@ -136,7 +145,7 @@ export function Flashcard({
             {judged && judged !== "pending" && judged.why && (
               <FlagButton source="judge" text={judged.why} context={`answer "${result?.answer}" for ${expected}`} sessionId={sessionId} />
             )}
-            <p className="text-center text-2xl">{esFirst ? item.en : item.es}</p>
+            <p className="text-center text-2xl">{esFirst ? item.en : sentence ? sentence.es : item.es}</p>
             {!esFirst && <PlayButtons text={say} region={item.region} />}
             <ItemDetails item={item} />
             {exercise.hint && (
@@ -165,6 +174,7 @@ export function Flashcard({
               lang={esFirst ? "en" : "es"}
               azure={azure}
               expected={expected}
+              voiceFirst={speak}
               onSubmit={(answer, spoken, wav) => {
                 lastSpoken.current = spoken;
                 void submit(answer, spoken, wav);
@@ -173,7 +183,7 @@ export function Flashcard({
             />
           </div>
         ) : isNew ? (
-          <button className="btn-primary w-full" onClick={() => onDone("good", result?.heard ?? null)}>
+          <button className="btn-primary w-full" onClick={() => onDone("good", result?.pron ?? null)}>
             🎙️ Say it
           </button>
         ) : (
@@ -182,7 +192,7 @@ export function Flashcard({
               <button
                 key={g.grade}
                 className={`${g.cls} ${g.grade === suggested ? "ring-2 ring-current ring-offset-2 ring-offset-background" : ""}`}
-                onClick={() => onDone(g.grade, result?.heard ?? null)}
+                onClick={() => onDone(g.grade, result?.pron ?? null)}
               >
                 {g.label}
               </button>
@@ -205,8 +215,14 @@ function VerdictLine({
   expected: string;
   isNew: boolean;
 }) {
-  if (result.heard) return <HeardLine answer={result.answer} pron={result.heard} />;
-  if (result.verdict === "correct") return <p className="font-semibold text-good">✓ {isNew ? "Good guess!" : "Correct!"}</p>;
+  if (result.misheard && result.pron) return <HeardLine answer={result.answer} pron={result.pron} />;
+  if (result.verdict === "correct")
+    return (
+      <div className="space-y-1 text-center">
+        <p className="font-semibold text-good">✓ {isNew ? "Good guess!" : "Correct!"}</p>
+        {result.pron && <PronLine pron={result.pron} />}
+      </div>
+    );
   if (result.verdict === "accent")
     return (
       <p className="text-center font-semibold text-warn">
@@ -243,12 +259,21 @@ function italics(text: string) {
 
 // Correct word, but recognition heard something else: show which sounds made the difference.
 function HeardLine({ answer, pron }: { answer: string; pron: PronunciationResult }) {
-  const weak = pron.words.flatMap((w) => w.phonemes).filter((p) => p.score < 70);
   return (
     <div className="space-y-1 text-center">
       <p className="font-semibold text-good">✓ Correct – you said it</p>
-      <p className="text-sm text-muted">
-        …but I heard “{answer}”. Pronunciation {pron.pronScore}
+      <p className="text-sm text-muted">…but I heard “{answer}”.</p>
+      <PronLine pron={pron} />
+    </div>
+  );
+}
+
+// Pronunciation score and the sounds under 70.
+function PronLine({ pron }: { pron: PronunciationResult }) {
+  const weak = pron.words.flatMap((w) => w.phonemes).filter((p) => p.score < 70);
+  return (
+    <p className="text-sm text-muted">
+      Pronunciation {pron.pronScore}
         {weak.length > 0 && (
           <>
             {" "}– work on:{" "}
@@ -258,8 +283,7 @@ function HeardLine({ answer, pron }: { answer: string; pron: PronunciationResult
               </span>
             ))}
           </>
-        )}
-      </p>
-    </div>
+      )}
+    </p>
   );
 }

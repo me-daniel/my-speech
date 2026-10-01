@@ -82,8 +82,13 @@ export async function reviewPlanSentences(plan: NextLesson, input: PlannerInput,
     const { i, field } = targets[r.index];
     const e = exercises[i];
     const item = byId.get(e.item_id);
-    if (field === "say_text") e.say_text = r.fix && item && sayTextUsesItem(r.fix, item.es) ? r.fix : null;
-    else e.hint_en = r.fix?.trim() || null;
+    if (field === "say_text") {
+      e.say_text = r.fix && item && sayTextUsesItem(r.fix, item.es) ? r.fix : null;
+      if (!e.say_text) {
+        e.say_text_en = null;
+        if (e.type === "build_sentence") e.type = "speak_en_es"; // nothing left to build
+      }
+    } else e.hint_en = r.fix?.trim() || null;
   }
   return { ...plan, exercises };
 }

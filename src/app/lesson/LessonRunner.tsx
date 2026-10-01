@@ -1,9 +1,10 @@
 "use client";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { BuildSentence } from "@/components/BuildSentence";
 import { Flashcard } from "@/components/Flashcard";
 import { ListenRepeat, scoreColor } from "@/components/ListenRepeat";
-import { Roleplay } from "@/components/Roleplay";
+import { SceneFlow } from "@/components/SceneFlow";
 import type { LessonSummary } from "@/lib/lesson";
 import type { Exercise, Grade, Lesson, PronunciationResult } from "@/lib/types";
 
@@ -83,7 +84,7 @@ export function LessonRunner() {
 
   if (roleplaySummary && lesson.roleplay) {
     return (
-      <Roleplay
+      <SceneFlow
         sessionId={lesson.sessionId}
         spec={lesson.roleplay}
         azure={lesson.azure}
@@ -142,6 +143,8 @@ export function LessonRunner() {
           onDone={(g, pron) => record(ex, g, pron)}
           onSkip={() => advance()}
         />
+      ) : ex.type === "build_sentence" && ex.sayText && ex.sayTextEn ? (
+        <BuildSentence key={`${index}-${ex.item.id}`} exercise={ex} sessionId={lesson.sessionId} onDone={(g) => record(ex, g)} />
       ) : (
         <Flashcard
           key={`${index}-${ex.item.id}`}

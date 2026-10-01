@@ -8,12 +8,14 @@ export function AnswerInput({
   lang,
   azure,
   expected,
+  voiceFirst = false,
   onSubmit,
   onGiveUp,
 }: {
   lang: "es" | "en";
   azure: boolean;
   expected: string; // only logged, to debug recognition
+  voiceFirst?: boolean; // "say it" exercises: a big mic button, typing as the alternative
   onSubmit: (answer: string, spoken: boolean, wav?: Blob) => void;
   onGiveUp: () => void;
 }) {
@@ -56,6 +58,16 @@ export function AnswerInput({
   const placeholder = lang === "es" ? "Type or say it in Spanish…" : "Type or say it in English…";
   return (
     <div className="space-y-2">
+      {voiceFirst && azure && (
+        <button
+          type="button"
+          className={`${phase === "recording" ? "btn-recording" : "btn-primary"} w-full`}
+          onClick={phase === "recording" ? stop : record}
+          disabled={phase === "transcribing"}
+        >
+          {phase === "recording" ? "⏹ Listening… (stops when you pause)" : phase === "transcribing" ? "…" : "🎙️ Say it"}
+        </button>
+      )}
       <form
         className="flex gap-2"
         onSubmit={(e) => {
@@ -75,6 +87,7 @@ export function AnswerInput({
           className="min-w-0 flex-1 rounded-xl border border-line bg-surface px-4 py-3 text-lg"
         />
         {azure &&
+          !voiceFirst &&
           (phase === "recording" ? (
             <button type="button" onClick={stop} className="btn-recording px-4" aria-label="Stop recording">
               ⏹
