@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { playSpanish, stopAudio } from "@/lib/audio";
 import { startRecording, type Recording } from "@/lib/recorder";
-import type { RoleplayFeedback } from "@/lib/roleplay";
+import type { RoleplayFeedback, Suggestion } from "@/lib/roleplay";
 import type { LessonRoleplay } from "@/lib/types";
 import { FlagButton } from "./FlagButton";
 import { GlossView } from "./TranslateButton";
@@ -33,7 +33,12 @@ export function Roleplay({
   const [phase, setPhase] = useState<Phase>("starting");
   const [typing, setTyping] = useState(!azure);
   const [draft, setDraft] = useState("");
-  const [hint, setHint] = useState<{ es: string; en: string } | "loading" | null>(null);
+  // Answer suggestions: fetched as soon as the persona's line arrives, shown after 5 s of silence (or on 💡).
+  const [suggestions, setSuggestions] = useState<Suggestion[] | null>(null);
+  const [showSuggestions, setShowSuggestions] = useState(false);
+  const turn = useRef(0); // bumps with every persona line, so late fetches/timers for old lines are ignored
+  const acted = useRef(false); // he started answering (recording or typing) for the current line
+  const pauseTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<RoleplayFeedback | null>(null);
   const rec = useRef<Recording | null>(null);
@@ -41,6 +46,40 @@ export function Roleplay({
   const bottom = useRef<HTMLDivElement>(null);
   const { persona } = spec;
   const say = (text: string, slow = false) => void playSpanish(text, persona.region, slow, false, persona.voice);
+
+  const SUGGEST_AFTER_MS = 5000;
+
+  // A new persona line: play it, prefetch suggestions, and show them if he hasn't started 5 s after it ends.
+  const personaSpoke = (line: string, id: number, done: boolean) => {
+    const t = ++turn.current;
+    acted.current = false;
+    setSuggestions(null);
+    setShowSuggestions(false);
+    if (pauseTimer.current) clearTimeout(pauseTimer.current);
+    if (!done) {
+      void fetch("/api/roleplay/help", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ kind: "hint", roleplayId: id }),
+      })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d: { suggestions: Suggestion[] } | null) => {
+          if (turn.current === t) setSuggestions(d?.suggestions ?? []);
+        })
+        .catch(() => turn.current === t && setSuggestions([]));
+    }
+    void playSpanish(line, persona.region, false, true, persona.voice).then(() => {
+      if (done || turn.current !== t) return;
+      pauseTimer.current = setTimeout(() => {
+        if (turn.current === t && !acted.current) setShowSuggestions(true);
+      }, SUGGEST_AFTER_MS);
+    });
+  };
+
+  const startedAnswering = () => {
+    acted.current = true;
+    if (pauseTimer.current) clearTimeout(pauseTimer.current);
+  };
 
   const start = () => {
     setError(null);
@@ -55,7 +94,7 @@ export function Roleplay({
         setRoleplayId(roleplayId);
         setBubbles([{ who: "persona", text: line }]);
         setPhase("yourTurn");
-        say(line);
+        personaSpoke(line, roleplayId, false);
       })
       .catch(() => setError("Couldn't start the scene."));
   };
@@ -67,6 +106,7 @@ export function Roleplay({
     return () => {
       stopAudio();
       rec.current?.cancel();
+      if (pauseTimer.current) clearTimeout(pauseTimer.current);
     };
     // Runs once per role-play.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -74,11 +114,11 @@ export function Roleplay({
 
   useEffect(() => {
     bottom.current?.scrollIntoView({ behavior: "smooth" });
-  }, [bubbles, phase, hint]);
+  }, [bubbles, phase, showSuggestions, suggestions]);
 
   const send = async (body: FormData) => {
     setPhase("sending");
-    setHint(null);
+    setShowSuggestions(false);
     setError(null);
     body.append("roleplayId", String(roleplayId));
     const res = await fetch("/api/roleplay/turn", { method: "POST", body });
@@ -90,10 +130,11 @@ export function Roleplay({
     const { you, line, done } = (await res.json()) as { you: string; line: string; done: boolean };
     setBubbles((b) => [...b, { who: "daniel", text: you }, { who: "persona", text: line }]);
     setPhase(done ? "done" : "yourTurn");
-    say(line);
+    personaSpoke(line, roleplayId!, done);
   };
 
   const record = async () => {
+    startedAnswering();
     stopAudio();
     setError(null);
     try {
@@ -133,14 +174,10 @@ export function Roleplay({
     setBubbles((b) => b.map((x, j) => (j === i ? { ...x, gloss } : x)));
   };
 
-  const askHint = async () => {
-    setHint("loading");
-    const res = await fetch("/api/roleplay/help", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ kind: "hint", roleplayId }),
-    });
-    setHint(res.ok ? await res.json() : null);
+  // 💡: show the (already requested) suggestions right away.
+  const askHint = () => {
+    if (pauseTimer.current) clearTimeout(pauseTimer.current);
+    setShowSuggestions(true);
   };
 
   const showFeedback = async () => {
@@ -197,18 +234,23 @@ export function Roleplay({
         )}
         {phase === "starting" && !error && <p className="animate-pulse text-muted">{persona.name} is coming over…</p>}
         {phase === "sending" && <p className="animate-pulse text-muted">{persona.name} is answering…</p>}
-        {hint && (
-          <div className="rounded-xl border border-dashed border-line p-3 text-sm">
-            {hint === "loading" ? (
-              <span className="animate-pulse text-muted">Thinking of something you could say…</span>
+        {showSuggestions && phase === "yourTurn" && (
+          <div className="space-y-2 rounded-xl border border-dashed border-line p-3 text-sm">
+            <p className="text-xs text-muted">💡 You could say…</p>
+            {suggestions === null ? (
+              <p className="animate-pulse text-muted">Thinking of something you could say…</p>
+            ) : suggestions.length === 0 ? (
+              <p className="text-muted">No suggestion right now – try anything simple!</p>
             ) : (
-              <>
-                <p>
-                  💡 <span className="font-semibold">{hint.es}</span>{" "}
-                  <button onClick={() => void playSpanish(hint.es, "MX")} aria-label="Play hint">🔊</button>
-                </p>
-                <p className="text-muted">{hint.en}</p>
-              </>
+              suggestions.map((sg, i) => (
+                <div key={i}>
+                  <p>
+                    <span className="font-semibold">{sg.es}</span>{" "}
+                    <button onClick={() => void playSpanish(sg.es, "MX")} aria-label="Play suggestion">🔊</button>
+                  </p>
+                  <p className="text-muted">{sg.en}</p>
+                </div>
+              ))
             )}
           </div>
         )}
@@ -241,7 +283,10 @@ export function Roleplay({
           >
             <input
               value={draft}
-              onChange={(e) => setDraft(e.target.value)}
+              onChange={(e) => {
+                startedAnswering();
+                setDraft(e.target.value);
+              }}
               placeholder="Escribe tu respuesta…"
               lang="es"
               autoCapitalize="off"
@@ -264,7 +309,7 @@ export function Roleplay({
         )}
         {phase !== "done" && phase !== "loadingFeedback" && (
           <div className="flex justify-between text-sm">
-            <button className="text-muted underline" onClick={askHint} disabled={phase !== "yourTurn" || hint === "loading"}>
+            <button className="text-muted underline" onClick={askHint} disabled={phase !== "yourTurn" || showSuggestions}>
               💡 What could I say?
             </button>
             {azure && (

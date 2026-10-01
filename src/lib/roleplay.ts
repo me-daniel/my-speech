@@ -5,7 +5,8 @@ import { MODELS } from "@/config/app";
 import { SCENES, sceneById } from "@/data/scenes";
 import { assessPronunciation } from "@/lib/azure";
 import { getDb } from "@/lib/db";
-import { coursePlan, focusItems, knownWords, queueMetItems, unseenIds } from "@/lib/lesson";
+import { coursePlan, currentUnit, focusItems, knownWords, queueMetItems, unseenIds } from "@/lib/lesson";
+import { checkLevel, knownVocabulary } from "@/lib/level";
 import { chat } from "@/lib/openrouter";
 import { activeNotes, runQa } from "@/lib/review";
 import { personaPrompt } from "@/lib/roleplayPrompt";
@@ -56,8 +57,12 @@ export function pickRoleplay(sessionId: number): RoleplayPlan | null {
     if (complete && scene && !done.has(scene.id)) return { sceneId: scene.id, kind: "milestone", maxTurns: TURNS.milestone };
   }
   if (sessionId % SHORT_EVERY !== 0) return null;
-  // Short scene: from the units he has started, the one used least recently.
-  const reached = coursePlan().units.filter((u) => u.item_ids.some((id) => !unseen.has(id))).map((u) => u.number);
+  // Short scene: from units up to the one he's working on (a word met early in a later unit doesn't count),
+  // the one used least recently.
+  const current = currentUnit(coursePlan(), unseen).number;
+  const reached = coursePlan()
+    .units.filter((u) => u.number <= current && u.item_ids.some((id) => !unseen.has(id)))
+    .map((u) => u.number);
   const candidates = SCENES.filter((s) => reached.includes(s.unit));
   if (!candidates.length) return null;
   const lastUsed = new Map(
@@ -116,8 +121,33 @@ async function personaSays(roleplayId: number): Promise<string> {
     const lastMsg = messages[messages.length - 1];
     lastMsg.content += "\n\n(This is your last line: wrap up the scene warmly in 1–2 sentences, no question.)";
   }
-  const res = await chatLogged(Number(rp.session_id), messages);
-  const line = cleanLine(res.content, scene.persona.name);
+  const sessionId = Number(rp.session_id);
+  const res = await chatLogged(sessionId, messages);
+  let line = cleanLine(res.content, scene.persona.name);
+
+  // Models drift above his level; check in code and ask once for a simpler version if needed.
+  const vocab = knownVocabulary(knownWords());
+  const names = [scene.persona.name, "Daniel"];
+  const level = checkLevel(line, vocab, names);
+  if (level.tooHard) {
+    const retry = [...messages];
+    retry.push({ role: "assistant", content: line });
+    retry.push({
+      role: "user",
+      content: `(Too hard for him — say the same thing again much more simply: 1–2 short sentences, max ${8} words each${
+        level.unknown.length ? `, and avoid these words he doesn't know: ${level.unknown.join(", ")}` : ""
+      }. Reply with the new line only.)`,
+    });
+    try {
+      const simpler = cleanLine((await chatLogged(sessionId, retry)).content, scene.persona.name);
+      const after = checkLevel(simpler, vocab, names);
+      const better = after.unknown.length + (after.tooHard ? 10 : 0) <= level.unknown.length + 10;
+      logPersona(sessionId, "level-check", 0, null, true, `too hard: [${level.unknown.join(", ")}], ${level.longestSentence} words → ${better ? "simplified" : "kept"}: [${after.unknown.join(", ")}]`);
+      if (better) line = simpler;
+    } catch {
+      // keep the original line; the scene goes on
+    }
+  }
   addTurn(roleplayId, "persona", line);
   return line;
 }
@@ -189,28 +219,41 @@ export function scoreTurn(roleplayId: number, turnId: number, wav: ArrayBuffer, 
 // --- Help buttons ------------------------------------------------------------------------------------
 
 const HINT_SCHEMA = {
-  name: "hint",
+  name: "suggestions",
   strict: true,
   schema: {
     type: "object",
     additionalProperties: false,
-    required: ["es", "en"],
-    properties: { es: { type: "string" }, en: { type: "string" } },
+    required: ["suggestions"],
+    properties: {
+      suggestions: {
+        type: "array",
+        items: {
+          type: "object",
+          additionalProperties: false,
+          required: ["es", "en"],
+          properties: { es: { type: "string" }, en: { type: "string" } },
+        },
+      },
+    },
   },
 } as const;
 
-export async function suggestAnswer(roleplayId: number): Promise<{ es: string; en: string }> {
+export type Suggestion = { es: string; en: string };
+
+// Two different short answers he could give next (shown after a pause, or on 💡).
+export async function suggestAnswers(roleplayId: number): Promise<Suggestion[]> {
   const rp = getDb().prepare("SELECT scene_id FROM roleplays WHERE id = ?").get(roleplayId) as Row;
   const scene = sceneById(rp.scene_id as string)!;
   const history = turns(roleplayId).map((t) => `${t.who === "persona" ? scene.persona.name : "Daniel"}: ${t.text}`).join("\n");
   const res = await chat(MODELS.helper, [
     {
       role: "system",
-      content: `Suggest what Daniel (A1 beginner) could answer next in this Mexican Spanish conversation: one short, natural reply (max 8 words) built from the words he knows, moving towards his goal: ${scene.goal}\n\n${LANGUAGE_RULES}\n\n${vocabularyBlock(knownWords())}`,
+      content: `Suggest what Daniel (A1 beginner) could answer next in this Mexican Spanish conversation: two different short, natural replies (max 8 words each) that answer what was just said, built from the words he knows, moving towards his goal: ${scene.goal}. Each with its English meaning.\n\n${LANGUAGE_RULES}\n\n${vocabularyBlock(knownWords())}`,
     },
     { role: "user", content: history },
   ], { jsonSchema: HINT_SCHEMA, timeoutMs: 15_000 });
-  return JSON.parse(res.content);
+  return (JSON.parse(res.content) as { suggestions: Suggestion[] }).suggestions.slice(0, 2);
 }
 
 // --- Feedback ----------------------------------------------------------------------------------------
