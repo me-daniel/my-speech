@@ -17,6 +17,26 @@ export interface ChatResult {
 
 type Message = { role: "system" | "user" | "assistant"; content: string };
 
+// Speech-to-text; wav is 16 kHz mono PCM, as the recorder sends it.
+export async function transcribeAudio(model: ModelConfig, wav: ArrayBuffer, language: "es" | "en", timeoutMs = 15_000): Promise<string> {
+  const key = process.env.OPENROUTER_API_KEY;
+  if (!key) throw new Error("OPENROUTER_API_KEY missing");
+  const res = await fetch("https://openrouter.ai/api/v1/audio/transcriptions", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json", "X-Title": "my-speech" },
+    signal: AbortSignal.timeout(timeoutMs),
+    body: JSON.stringify({
+      model: model.slug,
+      language,
+      input_audio: { data: Buffer.from(wav).toString("base64"), format: "wav" },
+      ...(PRIVACY.denyDataCollection && { provider: { data_collection: "deny" } }),
+    }),
+  });
+  const data = await res.json();
+  if (!res.ok || data.error) throw new Error(`OpenRouter STT ${res.status}: ${data.error?.message ?? "unknown error"}`);
+  return String(data.text ?? "").trim();
+}
+
 export async function chat(
   model: ModelConfig,
   messages: Message[],

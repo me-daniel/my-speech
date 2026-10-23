@@ -1,9 +1,9 @@
-import { azureConfigured, transcribe } from "@/lib/azure";
 import { getDb } from "@/lib/db";
+import { sttConfigured, transcribe } from "@/lib/speech";
 
 // POST multipart: audio (16 kHz mono WAV) + lang (es-MX | en-US) [+ expected, for the log] → { text }
 export async function POST(req: Request) {
-  if (!azureConfigured) return Response.json({ error: "Azure Speech not configured" }, { status: 503 });
+  if (!sttConfigured) return Response.json({ error: "Speech recognition not configured" }, { status: 503 });
   const form = await req.formData();
   const audio = form.get("audio");
   const lang = form.get("lang") === "en-US" ? "en-US" : "es-MX";

@@ -39,6 +39,10 @@ export const MODELS = {
   scenePrep: { slug: "google/gemini-3.8-flash", reasoning: { effort: "low" } },
   // Role-play helper (suggest an answer): must be quick.
   helper: { slug: "google/gemini-3.8-flash", reasoning: { effort: "low" } },
+  // Speech-to-text for his spoken answers and role-play turns (Azure only as fallback; it still scores pronunciation).
+  // Tests 2026-10-17: sentences (German-accented + Mexican voice) 0.5 s, 0/66 words wrong vs Azure 1.0 s, 16/66;
+  //   single-word answers 0.43 s, 17/22 accented answers exact vs Azure 0.54 s, 13/22. ElevenLabs Scribe v2 was close.
+  transcriber: { slug: "microsoft/mai-transcribe-2", reasoning: null },
   // Reviews a session afterwards and makes at most 2 small changes to the prompt notes.
   reviewer: { slug: "anthropic/claude-opus-5.5", reasoning: { effort: "medium" } },
   // Deep restructuring → owns learner_profile + course_plan (JSON).
