@@ -95,7 +95,7 @@ export const SCENES: Scene[] = [
     id: "fiesta", unit: 11, title: "At the fiesta", persona: MEMO,
     setting: "Late at a party; you're in a great mood and use a lot of slang.",
     knowsHim: known("You're good friends by now."),
-    goal: "Understand the slang, react like a local, say goodbye.",
+    goal: "Understand Memo's slang, react, and say goodbye.",
   },
 ];
 

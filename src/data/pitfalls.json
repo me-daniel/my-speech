@@ -88,5 +88,17 @@
     "bad": "¡Qué chévere estás!",
     "better": "¡Qué chévere!",
     "why": "chévere describes things or situations, not how someone is; and here the Colombian word itself is correct"
+  },
+  {
+    "context": "a phrase Daniel says in the scene \"At the taquería\"",
+    "bad": "Una chela, por favor.",
+    "better": "Una cerveza, por favor.",
+    "why": "Daniel's own lines use neutral words; chela is slang for him to understand"
+  },
+  {
+    "context": "Daniel's correct reply in \"Meeting Memo\"",
+    "bad": "¡Qué padre! Me llamo Daniel.",
+    "better": "¡Qué bien! Me llamo Daniel.",
+    "why": "Daniel reacts with neutral Spanish; ¡qué padre! is a Mexican expression for him to understand"
   }
 ]

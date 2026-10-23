@@ -75,7 +75,7 @@ const SCHEMA = {
 
 function prompt(scene: Scene, mode: "guided" | "free") {
   const p = scene.persona;
-  return `You prepare a short role-play for Daniel, a German A1 beginner in Mexican Spanish.
+  return `You prepare a short role-play for Daniel, a German A1 beginner learning Spanish in Mexico.
 Scene: ${p.name} (${p.role}) — ${scene.setting} ${p.name} addresses him with "${p.register}"${scene.knowsHim.name ? "" : " and doesn't know his name yet"}.
 His goal: ${scene.goal}
 

@@ -21,7 +21,8 @@ CREATE TABLE IF NOT EXISTS items (
   region TEXT NOT NULL DEFAULT 'neutral',
   mx_equivalent TEXT,
   notes TEXT,
-  verified INTEGER NOT NULL DEFAULT 1
+  verified INTEGER NOT NULL DEFAULT 1,
+  understand_only INTEGER NOT NULL DEFAULT 0
 );
 CREATE TABLE IF NOT EXISTS srs_state (
   item_id TEXT PRIMARY KEY REFERENCES items(id),
@@ -166,7 +167,7 @@ const INITIAL_PROFILE = {
   weak_topics: [] as string[],
   preferences: [] as string[],
   pace_new_items_per_lesson: 4,
-  notes: "German native speaker; explanations in English. Target: young Mexican Spanish (Guadalajara).",
+  notes: "German native speaker; explanations in English. Target: everyday Spanish in Mexico (Guadalajara); he speaks neutral Spanish himself and learns to understand Mexican slang.",
 };
 
 let db: DatabaseSync | undefined;
@@ -188,38 +189,58 @@ function migrate(d: DatabaseSync) {
   const has = (table: string, column: string) =>
     (d.prepare(`PRAGMA table_info(${table})`).all() as { name: string }[]).some((c) => c.name === column);
   if (!has("roleplay_turns", "spoken")) d.exec("ALTER TABLE roleplay_turns ADD COLUMN spoken INTEGER NOT NULL DEFAULT 0");
+  if (!has("items", "understand_only")) d.exec("ALTER TABLE items ADD COLUMN understand_only INTEGER NOT NULL DEFAULT 0");
 }
 
-// Content fixes in seed.json (English wording, examples, notes) reach an existing database; progress is untouched.
+// Content fixes in seed.json (English wording, examples, notes, understand-only) reach an existing database, and
+// items added to seed.json are added to it (and to their unit in the stored course plan); progress is untouched.
 function syncSeedContent(d: DatabaseSync) {
   const update = d.prepare(
-    `UPDATE items SET en = ?, example_es = ?, notes = ?
-     WHERE id = ? AND (en IS NOT ? OR example_es IS NOT ? OR notes IS NOT ?)`,
+    `UPDATE items SET en = ?, example_es = ?, notes = ?, understand_only = ?
+     WHERE id = ? AND (en IS NOT ? OR example_es IS NOT ? OR notes IS NOT ? OR understand_only IS NOT ?)`,
+  );
+  const insert = d.prepare(
+    `INSERT OR IGNORE INTO items (id, es, en, example_es, topic, known, is_chunk, region, mx_equivalent, notes, verified, understand_only)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
   );
   let changed = 0;
+  const added = new Set<string>();
   d.exec("BEGIN");
   for (const it of seed.items as Item[]) {
-    changed += Number(update.run(it.en, it.example_es, it.notes, it.id, it.en, it.example_es, it.notes).changes);
+    const only = it.understand_only ? 1 : 0;
+    changed += Number(update.run(it.en, it.example_es, it.notes, only, it.id, it.en, it.example_es, it.notes, only).changes);
+    if (insert.run(...itemValues(it)).changes) added.add(it.id);
+  }
+  const plan = added.size ? (d.prepare("SELECT json FROM docs WHERE name = 'course_plan'").get() as { json: string } | undefined) : undefined;
+  if (plan) {
+    const stored = JSON.parse(plan.json) as CoursePlan;
+    for (const unit of (seed.course_plan as CoursePlan).units) {
+      const target = stored.units.find((u) => u.number === unit.number);
+      for (const id of unit.item_ids) if (added.has(id) && target && !target.item_ids.includes(id)) target.item_ids.push(id);
+    }
+    setDoc("course_plan", stored, d);
   }
   d.exec("COMMIT");
   if (changed) console.log(`[db] updated ${changed} items from seed.json`);
+  if (added.size) console.log(`[db] added ${added.size} new items from seed.json: ${[...added].join(", ")}`);
 }
+
+const itemValues = (it: Item) =>
+  [
+    it.id, it.es, it.en, it.example_es, it.topic, it.known ? 1 : 0, it.is_chunk ? 1 : 0,
+    it.region, it.mx_equivalent, it.notes, it.notes?.startsWith("unverified") ? 0 : 1, it.understand_only ? 1 : 0,
+  ] as const;
 
 function seedIfEmpty(d: DatabaseSync) {
   const { n } = d.prepare("SELECT COUNT(*) AS n FROM items").get() as { n: number };
   if (n > 0) return;
   const now = new Date().toISOString();
   const insert = d.prepare(
-    `INSERT INTO items (id, es, en, example_es, topic, known, is_chunk, region, mx_equivalent, notes, verified)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    `INSERT INTO items (id, es, en, example_es, topic, known, is_chunk, region, mx_equivalent, notes, verified, understand_only)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
   );
   d.exec("BEGIN");
-  for (const it of seed.items as Item[]) {
-    insert.run(
-      it.id, it.es, it.en, it.example_es, it.topic, it.known ? 1 : 0, it.is_chunk ? 1 : 0,
-      it.region, it.mx_equivalent, it.notes, it.notes?.startsWith("unverified") ? 0 : 1,
-    );
-  }
+  for (const it of seed.items as Item[]) insert.run(...itemValues(it));
   setDoc("course_plan", seed.course_plan as CoursePlan, d);
   setDoc("learner_profile", INITIAL_PROFILE, d);
   d.exec("COMMIT");
@@ -250,5 +271,6 @@ export function rowToItem(r: Record<string, unknown>): Item {
     region: r.region as Item["region"],
     mx_equivalent: r.mx_equivalent as string | null,
     notes: r.notes as string | null,
+    understand_only: !!r.understand_only,
   };
 }

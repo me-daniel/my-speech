@@ -11,6 +11,8 @@ export interface Item {
   region: Region;
   mx_equivalent: string | null;
   notes: string | null;
+  // Slang and strongly regional expressions: he learns to understand them, never has to say them.
+  understand_only: boolean;
 }
 
 export interface Unit {

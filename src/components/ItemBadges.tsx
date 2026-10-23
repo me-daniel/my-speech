@@ -2,6 +2,15 @@ import type { Item } from "@/lib/types";
 import { TranslateButton } from "./TranslateButton";
 
 export function RegionTag({ item }: { item: Item }) {
+  if (item.understand_only && item.region !== "CO") {
+    return (
+      <div className="flex justify-center text-sm">
+        <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-emerald-900 dark:bg-emerald-900/40 dark:text-emerald-200">
+          🇲🇽 Mexican expression – to understand, no need to say it
+        </span>
+      </div>
+    );
+  }
   if (item.region !== "CO") return null;
   return (
     <div className="flex flex-wrap items-center justify-center gap-2 text-sm">

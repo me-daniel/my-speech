@@ -291,7 +291,7 @@ export async function finishRoleplay(roleplayId: number): Promise<RoleplayFeedba
 Give short feedback in English, in exactly this format. FIX lines (at most 2) are only for real Spanish mistakes in Daniel's own lines (grammar, word choice, unnatural phrasing). Lines marked "(spoken)" were transcribed by speech recognition: their punctuation, capital letters and accents come from the recognizer, so never correct those. If a line of his is correct Spanish, it gets no FIX line, even if he could have answered more or differently. No FIX lines at all if there were no mistakes. Plain text, no Markdown.
 WELL: one specific thing he did well
 FIX: what he said → a more correct or natural version | why, in a few words
-TAKEAWAY: one useful Mexican phrase from this scene — its meaning`,
+TAKEAWAY: one useful phrase from this scene that he can say himself — its meaning`,
       },
       { role: "user", content: transcript },
     ], { timeoutMs: 45_000 })

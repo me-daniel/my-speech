@@ -55,6 +55,7 @@ const EN = {
   "soy / eres / es": "I am / you are / he/she is (identity: who or what, where from)",
   "estoy / estás": "I am / you are (state or place: how, where)", "tengo / tienes": "I have / you have",
   "neta": "seriously? / really?", "hablo": "I speak", "entiendo": "I understand",
+  "qué bien": "how nice! / great!", "en serio": "seriously? / really?", "perdón": "sorry? (didn't catch that) / sorry",
   "más despacio": "slower", "pica": "is it spicy?", "para llevar / para aquí": "to go / for here",
   "trabajo / en qué trabajas": "work / what do you do?", estudiar: "to study", "salud": "cheers!",
   nosotros: "we", ella: "she",
@@ -90,6 +91,8 @@ function addItem(it) {
     region: it.region ?? "neutral",
     mx_equivalent: it.mx_equivalent ?? null,
     notes: it.notes ?? NOTES[k] ?? null,
+    // Slang is for understanding: he hears it and says what it means, but isn't drilled to say it.
+    understand_only: it.topic === "slang",
   };
   items.set(k, full);
   return full;
@@ -129,7 +132,7 @@ const TOPICS = {
   "Meeting friends": "friends",
   Relationship: "relationship",
   Travel: "travel",
-  "Mexican slang (mostly to understand)": "slang",
+  "Mexican slang (to understand, not to say)": "slang",
   "Conversation chunks (from the reordered plan)": "chunks",
 };
 const NUMBERS = ["uno", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve", "diez"];
@@ -170,7 +173,7 @@ const CO = [
   { es: "rumbear", en: "to go out partying", unit: 11 },
   { es: "guayabo", en: "hangover", mx: "cruda / crudo", unit: 11 },
   { es: "mono / mona", en: "blond; also 'cute'", unit: 11 },
-  { es: "¡qué chimba!", en: "awesome", notes: "Very informal – understand only, don't use it with her family.", unit: 11 },
+  { es: "¡qué chimba!", en: "awesome", notes: "Very informal – understand only, don't use it with her family.", unit: 11, understandOnly: true },
 ];
 const coUnits = {};
 for (const c of CO) {
@@ -187,6 +190,7 @@ for (const c of CO) {
     region: "CO",
     mx_equivalent: c.mx ?? null,
     notes: c.notes ?? null,
+    understand_only: !!c.understandOnly,
   };
   items.set(k, it);
   (coUnits[c.unit] ??= []).push(it.id);

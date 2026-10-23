@@ -110,7 +110,20 @@ export function ruleBasedLesson(now = new Date()): LessonDraft {
   };
 }
 
+// Slang and strongly regional words are for understanding: whatever exercise was planned, he meets them as a
+// "what does this mean?" card (once per lesson), never as something to say or repeat.
+function forUnderstanding(exercises: Exercise[]): Exercise[] {
+  const shown = new Set<string>();
+  return exercises.flatMap((e): Exercise[] => {
+    if (!e.item.understand_only) return [e];
+    if (shown.has(e.item.id)) return [];
+    shown.add(e.item.id);
+    return [{ type: "flashcard_es_en", item: e.item, isNew: e.isNew }];
+  });
+}
+
 export function createSession(draft: LessonDraft, now = new Date()): Lesson {
+  draft = { ...draft, exercises: forUnderstanding(draft.exercises) };
   const { lastInsertRowid } = getDb()
     .prepare("INSERT INTO sessions (started_at, lesson) VALUES (?, ?)")
     .run(
@@ -126,7 +139,7 @@ export function createSession(draft: LessonDraft, now = new Date()): Lesson {
 export function recordAttempt(a: AttemptInput & { isNew?: boolean }, now = new Date()) {
   const db = getDb();
   const nowIso = now.toISOString();
-  const item = db.prepare("SELECT known FROM items WHERE id = ?").get(a.itemId) as Row | undefined;
+  const item = db.prepare("SELECT known, understand_only FROM items WHERE id = ?").get(a.itemId) as Row | undefined;
   if (!item) throw new Error(`unknown item ${a.itemId}`);
   const correct = a.grade !== "again";
   const pronScore = a.pron?.pronScore ?? null;
@@ -143,7 +156,9 @@ export function recordAttempt(a: AttemptInput & { isNew?: boolean }, now = new D
       ? { ease: Number(row.ease), interval_min: Number(row.interval_min), step: Number(row.step), due: String(row.due) }
       : initialState(!!item.known, now);
     // The intro flashcard of a new word only introduces it; the spoken exercise right after schedules it.
-    const next = a.isNew && a.exercise === "flashcard_es_en" ? { ...prev, due: nowIso } : schedule(prev, a.grade, pronScore, now);
+    // Words he only needs to understand have no spoken exercise, so their intro card schedules them.
+    const introOnly = a.isNew && a.exercise === "flashcard_es_en" && !item.understand_only;
+    const next = introOnly ? { ...prev, due: nowIso } : schedule(prev, a.grade, pronScore, now);
 
     const pronCount = Number(row?.pron_count ?? 0) + (pronScore !== null ? 1 : 0);
     const pronAvg =

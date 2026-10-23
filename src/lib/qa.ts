@@ -41,11 +41,12 @@ export const QA_SCHEMA = {
   },
 } as const;
 
-export const QA_SYSTEM = `You review Spanish lines shown to a beginner (German) who is learning Mexican Spanish as spoken by young people in Guadalajara.
+export const QA_SYSTEM = `You review Spanish lines shown to a beginner (German) who is learning everyday Spanish for Mexico (Guadalajara).
 For each line decide if it is fine to learn from. Flag it (ok=false) only for real problems:
 - a grammar mistake (ser/estar, gender, agreement, conjugation, word order)
 - wrong register for the context (e.g. "ustedes" to one person, tú/usted mixed in one conversation, too formal for young friends)
 - vocabulary that isn't Mexican (Spain-only or, outside Colombian contexts, Colombian)
+- slang or a strongly Mexican expression in a line Daniel says himself (his practice sentences, phrases, replies), unless the context says that item is being practised: his own lines use neutral words (fix e.g. ¡qué padre! → ¡qué bien!, chela → cerveza, ¿mande? → ¿perdón?). Mexican expressions in what others say to him are fine.
 - clearly unnatural phrasing that a Mexican wouldn't say, including a sentence whose parts don't make sense together as one thing a person would say
 Lines whose context says "hint" are English tips about a Spanish word for a German speaker: flag them only if they are factually wrong (e.g. Spanish h is always silent, so "hay" sounds like German "Ei", not "Hai"; b and v sound the same). For a flagged hint, "fix" is the corrected hint in English.
 If the context says an item is Colombian, the Colombian word is expected there: don't flag it for not being Mexican.

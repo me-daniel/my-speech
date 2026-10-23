@@ -10,7 +10,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "tu",
@@ -22,7 +23,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "el-ella",
@@ -34,7 +36,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "nosotros",
@@ -46,7 +49,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "ustedes",
@@ -58,7 +62,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": "the only form in Mexico"
+      "notes": "the only form in Mexico",
+      "understand_only": false
     },
     {
       "id": "me",
@@ -70,7 +75,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "te",
@@ -82,7 +88,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "le",
@@ -94,7 +101,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "mi",
@@ -106,7 +114,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "su",
@@ -118,7 +127,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "ser-soy-eres",
@@ -130,7 +140,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "estar-estoy-esta",
@@ -142,7 +153,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "tener-tengo",
@@ -154,7 +166,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "hacer-hago",
@@ -166,7 +179,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "ir-voy-vamos",
@@ -178,7 +192,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "poder-puedo",
@@ -190,7 +205,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "querer-quiero",
@@ -202,7 +218,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "decir-dice",
@@ -214,7 +231,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "ver",
@@ -226,7 +244,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "saber-se",
@@ -238,7 +257,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "que",
@@ -250,7 +270,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "como",
@@ -262,7 +283,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "donde",
@@ -274,7 +296,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "cuando",
@@ -286,7 +309,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "cuanto",
@@ -298,7 +322,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "por-que-porque",
@@ -310,7 +335,8 @@
       "is_chunk": true,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "quien",
@@ -322,7 +348,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "si",
@@ -334,7 +361,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": "sí (accent) = yes; si (no accent) = if."
+      "notes": "sí (accent) = yes; si (no accent) = if.",
+      "understand_only": false
     },
     {
       "id": "tambien",
@@ -346,7 +374,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "muy",
@@ -358,7 +387,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "bien",
@@ -370,7 +400,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "bueno",
@@ -382,7 +413,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "ya",
@@ -394,7 +426,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "todo",
@@ -406,7 +439,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "algo",
@@ -418,7 +452,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "nada",
@@ -430,7 +465,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "si-2",
@@ -442,7 +478,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": "si (no accent) = if; sí (accent) = yes."
+      "notes": "si (no accent) = if; sí (accent) = yes.",
+      "understand_only": false
     },
     {
       "id": "cuando-2",
@@ -454,7 +491,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "o",
@@ -466,7 +504,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "pues",
@@ -478,7 +517,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "aqui",
@@ -490,7 +530,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "ahi",
@@ -502,7 +543,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "alla",
@@ -514,7 +556,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "ahora",
@@ -526,7 +569,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "ahorita",
@@ -538,7 +582,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "hoy",
@@ -550,7 +595,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "manana",
@@ -562,7 +608,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "despues",
@@ -574,7 +621,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "antes",
@@ -586,7 +634,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "siempre",
@@ -598,7 +647,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "nunca",
@@ -610,7 +660,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "otro-otra",
@@ -622,7 +673,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "mucho",
@@ -634,7 +686,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "poco",
@@ -646,7 +699,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "este-esta",
@@ -658,7 +712,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "eso",
@@ -670,7 +725,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "hay",
@@ -682,7 +738,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "dia",
@@ -694,7 +751,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "vez",
@@ -706,7 +764,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "casa",
@@ -718,7 +777,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "dar-dame",
@@ -730,7 +790,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "venir-vengo",
@@ -742,7 +803,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "gustar",
@@ -754,7 +816,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "comer",
@@ -766,7 +829,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "hablar",
@@ -778,7 +842,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "necesitar",
@@ -790,7 +855,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "pasar",
@@ -802,7 +868,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "entender",
@@ -814,7 +881,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "cosa",
@@ -826,7 +894,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "tiempo",
@@ -838,7 +907,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "ano",
@@ -850,7 +920,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "gente",
@@ -862,7 +933,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "amigo-amiga",
@@ -874,7 +946,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "trabajo",
@@ -886,7 +959,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "agua",
@@ -898,7 +972,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": "agua natural = not chilled"
+      "notes": "agua natural = not chilled",
+      "understand_only": false
     },
     {
       "id": "favor",
@@ -910,7 +985,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "gracias",
@@ -922,7 +998,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "hola",
@@ -934,7 +1011,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "verdad",
@@ -946,7 +1024,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "mismo",
@@ -958,7 +1037,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "llegar",
@@ -970,7 +1050,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "salir",
@@ -982,7 +1063,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "llevar",
@@ -994,7 +1076,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "pagar",
@@ -1006,7 +1089,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "buscar",
@@ -1018,7 +1102,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "conocer",
@@ -1030,7 +1115,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "pensar",
@@ -1042,7 +1128,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "creer",
@@ -1054,7 +1141,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "sentir",
@@ -1066,7 +1154,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "esperar",
@@ -1078,7 +1167,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "tomar",
@@ -1090,7 +1180,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": "in Mexico, \"drink\" is usually tomar"
+      "notes": "in Mexico, \"drink\" is usually tomar",
+      "understand_only": false
     },
     {
       "id": "vivir",
@@ -1102,7 +1193,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "trabajar",
@@ -1114,7 +1206,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "dormir",
@@ -1126,7 +1219,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "bailar",
@@ -1138,7 +1232,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "llamar",
@@ -1150,7 +1245,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "regresar",
@@ -1162,7 +1258,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "ayudar",
@@ -1174,7 +1271,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "probar",
@@ -1186,7 +1284,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "pedir",
@@ -1198,7 +1297,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "grande",
@@ -1210,7 +1310,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "chiquito",
@@ -1222,7 +1323,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": "far more common than pequeño"
+      "notes": "far more common than pequeño",
+      "understand_only": false
     },
     {
       "id": "nuevo",
@@ -1234,7 +1336,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "viejo",
@@ -1246,7 +1349,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "bonito",
@@ -1258,7 +1362,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "feo",
@@ -1270,7 +1375,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "rico",
@@ -1282,7 +1388,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "caliente",
@@ -1294,7 +1401,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "frio",
@@ -1306,7 +1414,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "facil",
@@ -1318,7 +1427,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "dificil",
@@ -1330,7 +1440,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "cansado",
@@ -1342,7 +1453,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "contento",
@@ -1354,7 +1466,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "malo",
@@ -1366,7 +1479,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "mejor",
@@ -1378,7 +1492,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "peor",
@@ -1390,7 +1505,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "primero",
@@ -1402,7 +1518,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "ultimo",
@@ -1414,7 +1531,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "listo",
@@ -1426,7 +1544,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "lleno",
@@ -1438,7 +1557,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "uno",
@@ -1450,7 +1570,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "dos",
@@ -1462,7 +1583,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "tres",
@@ -1474,7 +1596,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "cuatro",
@@ -1486,7 +1609,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "cinco",
@@ -1498,7 +1622,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "seis",
@@ -1510,7 +1635,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "siete",
@@ -1522,7 +1648,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "ocho",
@@ -1534,7 +1661,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "nueve",
@@ -1546,7 +1674,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "diez",
@@ -1558,7 +1687,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "veinte",
@@ -1570,7 +1700,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "cincuenta",
@@ -1582,7 +1713,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "cien",
@@ -1594,7 +1726,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "mil",
@@ -1606,7 +1739,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "hora",
@@ -1618,7 +1752,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "semana",
@@ -1630,7 +1765,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "tarde",
@@ -1642,7 +1778,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "noche",
@@ -1654,7 +1791,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "fin-de-semana",
@@ -1666,7 +1804,8 @@
       "is_chunk": true,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "ayer",
@@ -1678,7 +1817,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "desayuno",
@@ -1690,7 +1830,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "comida",
@@ -1702,7 +1843,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "cena",
@@ -1714,7 +1856,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "tortilla",
@@ -1726,7 +1869,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "salsa",
@@ -1738,7 +1882,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "pica",
@@ -1750,7 +1895,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "carne",
@@ -1762,7 +1908,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "pollo",
@@ -1774,7 +1921,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "res",
@@ -1786,7 +1934,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "puerco",
@@ -1798,7 +1947,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "pescado",
@@ -1810,7 +1960,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "camarones",
@@ -1822,7 +1973,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "frijoles",
@@ -1834,7 +1986,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "arroz",
@@ -1846,7 +1999,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "queso",
@@ -1858,7 +2012,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "huevo",
@@ -1870,7 +2025,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "verduras",
@@ -1882,7 +2038,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "fruta",
@@ -1894,7 +2051,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "pan",
@@ -1906,7 +2064,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "aguacate",
@@ -1918,7 +2077,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "limon",
@@ -1930,7 +2090,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "cebolla",
@@ -1942,7 +2103,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "cilantro",
@@ -1954,7 +2116,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "cerveza",
@@ -1966,7 +2129,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "michelada",
@@ -1978,7 +2142,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "tequila",
@@ -1990,7 +2155,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "mezcal",
@@ -2002,7 +2168,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "cafe",
@@ -2014,7 +2181,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "refresco",
@@ -2026,7 +2194,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "agua-fresca",
@@ -2038,7 +2207,8 @@
       "is_chunk": true,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "hielo",
@@ -2050,7 +2220,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "mesa",
@@ -2062,7 +2233,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "mesero",
@@ -2074,7 +2246,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "carta",
@@ -2086,7 +2259,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "propina",
@@ -2098,7 +2272,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "para-llevar",
@@ -2110,7 +2285,8 @@
       "is_chunk": true,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "la-cuenta",
@@ -2122,7 +2298,8 @@
       "is_chunk": true,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "servilleta",
@@ -2134,7 +2311,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "cuchara-tenedor-cuchillo",
@@ -2146,7 +2324,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "torta-ahogada",
@@ -2158,7 +2337,8 @@
       "is_chunk": true,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "birria",
@@ -2170,7 +2350,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "tejuino",
@@ -2182,7 +2363,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "novia",
@@ -2194,7 +2376,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "familia",
@@ -2206,7 +2389,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "mama-papa",
@@ -2218,7 +2402,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "hermano-hermana",
@@ -2230,7 +2415,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "primo-prima",
@@ -2242,7 +2428,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "mucho-gusto",
@@ -2254,7 +2441,8 @@
       "is_chunk": true,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "encantado",
@@ -2266,7 +2454,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "llamarse",
@@ -2278,7 +2467,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "alemania",
@@ -2290,7 +2480,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "aleman",
@@ -2302,7 +2493,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "pais",
@@ -2314,7 +2506,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "ciudad",
@@ -2326,7 +2519,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "idioma",
@@ -2338,7 +2532,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "ingles",
@@ -2350,7 +2545,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "musica",
@@ -2362,7 +2558,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "futbol",
@@ -2374,7 +2571,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "viaje",
@@ -2386,7 +2584,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "fiesta",
@@ -2398,7 +2597,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "cumpleanos",
@@ -2410,7 +2610,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "anos",
@@ -2422,7 +2623,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "universidad",
@@ -2434,7 +2636,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "foto",
@@ -2446,7 +2649,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "perro-gato",
@@ -2458,7 +2662,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "comida-casera",
@@ -2470,7 +2675,8 @@
       "is_chunk": true,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "invitar",
@@ -2482,7 +2688,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "brindar",
@@ -2494,7 +2701,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "divertido",
@@ -2506,7 +2714,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "simpatico",
@@ -2518,7 +2727,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "juntos",
@@ -2530,7 +2740,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "amor",
@@ -2542,7 +2753,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "mi-amor",
@@ -2554,7 +2766,8 @@
       "is_chunk": true,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "carino",
@@ -2566,7 +2779,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "guapa",
@@ -2578,7 +2792,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "hermosa",
@@ -2590,7 +2805,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "te-quiero",
@@ -2602,7 +2818,8 @@
       "is_chunk": true,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": "everyday"
+      "notes": "everyday",
+      "understand_only": false
     },
     {
       "id": "te-amo",
@@ -2614,7 +2831,8 @@
       "is_chunk": true,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": "deep, serious"
+      "notes": "deep, serious",
+      "understand_only": false
     },
     {
       "id": "te-extrano",
@@ -2626,7 +2844,8 @@
       "is_chunk": true,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "beso",
@@ -2638,7 +2857,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "abrazo",
@@ -2650,7 +2870,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "cita",
@@ -2662,7 +2883,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "corazon",
@@ -2674,7 +2896,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "pareja",
@@ -2686,7 +2909,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "contigo",
@@ -2698,7 +2922,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "feliz",
@@ -2710,7 +2935,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "orgulloso",
@@ -2722,7 +2948,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "cuidar",
@@ -2734,7 +2961,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "confiar",
@@ -2746,7 +2974,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "conocer-a-tus-papas",
@@ -2758,7 +2987,8 @@
       "is_chunk": true,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "para-siempre",
@@ -2770,7 +3000,8 @@
       "is_chunk": true,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "flores",
@@ -2782,7 +3013,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "girasol-girasoles",
@@ -2794,7 +3026,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": "s"
+      "notes": "s",
+      "understand_only": false
     },
     {
       "id": "rosa-rosas",
@@ -2806,7 +3039,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": "s"
+      "notes": "s",
+      "understand_only": false
     },
     {
       "id": "vela-velas",
@@ -2818,7 +3052,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": "s; in Mexico, veladora = tall glass candle, e.g. on altars"
+      "notes": "s; in Mexico, veladora = tall glass candle, e.g. on altars",
+      "understand_only": false
     },
     {
       "id": "aeropuerto",
@@ -2830,7 +3065,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "vuelo",
@@ -2842,7 +3078,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "maleta",
@@ -2854,7 +3091,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "hotel",
@@ -2866,7 +3104,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "bano",
@@ -2878,7 +3117,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "calle",
@@ -2890,7 +3130,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "esquina",
@@ -2902,7 +3143,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "izquierda",
@@ -2914,7 +3156,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "derecha",
@@ -2926,7 +3169,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "derecho",
@@ -2938,7 +3182,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "cerca",
@@ -2950,7 +3195,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "lejos",
@@ -2962,7 +3208,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "camion",
@@ -2974,7 +3221,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": "Mexico"
+      "notes": "Mexico",
+      "understand_only": false
     },
     {
       "id": "taxi",
@@ -2986,7 +3234,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "estacion",
@@ -2998,7 +3247,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "boleto",
@@ -3010,7 +3260,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "dinero",
@@ -3022,7 +3273,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "efectivo",
@@ -3034,7 +3286,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "tarjeta",
@@ -3046,7 +3299,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "cajero",
@@ -3058,7 +3312,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "cambio",
@@ -3070,7 +3325,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "farmacia",
@@ -3082,7 +3338,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "medico",
@@ -3094,7 +3351,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "ayuda",
@@ -3106,7 +3364,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "policia",
@@ -3118,7 +3377,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "llave",
@@ -3130,7 +3390,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "cargador",
@@ -3142,7 +3403,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "contrasena",
@@ -3154,7 +3416,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "tienda",
@@ -3166,7 +3429,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "oxxo",
@@ -3178,7 +3442,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "guey",
@@ -3190,7 +3455,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": "very casual"
+      "notes": "very casual",
+      "understand_only": true
     },
     {
       "id": "que-onda",
@@ -3202,7 +3468,8 @@
       "is_chunk": true,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": true
     },
     {
       "id": "chido",
@@ -3214,7 +3481,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": true
     },
     {
       "id": "que-padre",
@@ -3226,7 +3494,8 @@
       "is_chunk": true,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": true
     },
     {
       "id": "neta",
@@ -3238,7 +3507,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": "¿neta? = seriously?"
+      "notes": "¿neta? = seriously?",
+      "understand_only": true
     },
     {
       "id": "orale",
@@ -3250,7 +3520,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": true
     },
     {
       "id": "andale",
@@ -3262,7 +3533,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": true
     },
     {
       "id": "no-manches",
@@ -3274,7 +3546,8 @@
       "is_chunk": true,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": true
     },
     {
       "id": "sale",
@@ -3286,7 +3559,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": true
     },
     {
       "id": "mande",
@@ -3298,7 +3572,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": "polite; use instead of ¿qué?"
+      "notes": "the polite Mexican way to say ¿qué?",
+      "understand_only": true
     },
     {
       "id": "chamba",
@@ -3310,7 +3585,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": true
     },
     {
       "id": "lana",
@@ -3322,7 +3598,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": true
     },
     {
       "id": "chela",
@@ -3334,7 +3611,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": true
     },
     {
       "id": "cuate",
@@ -3346,7 +3624,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": true
     },
     {
       "id": "a-poco",
@@ -3358,7 +3637,8 @@
       "is_chunk": true,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": true
     },
     {
       "id": "aguas",
@@ -3370,7 +3650,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": true
     },
     {
       "id": "crudo",
@@ -3382,7 +3663,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": true
     },
     {
       "id": "fresa",
@@ -3394,7 +3676,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": true
     },
     {
       "id": "que-rollo",
@@ -3406,7 +3689,8 @@
       "is_chunk": true,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": true
     },
     {
       "id": "que-oso",
@@ -3418,7 +3702,8 @@
       "is_chunk": true,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": true
     },
     {
       "id": "me-llamo",
@@ -3430,7 +3715,8 @@
       "is_chunk": true,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "como-te-llamas",
@@ -3442,7 +3728,8 @@
       "is_chunk": true,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "y-tu",
@@ -3454,7 +3741,8 @@
       "is_chunk": true,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "me-gusta-te-gusta",
@@ -3466,7 +3754,8 @@
       "is_chunk": true,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "claro",
@@ -3478,7 +3767,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "hablo-poco-espanol",
@@ -3490,7 +3780,8 @@
       "is_chunk": true,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "no-entiendo",
@@ -3502,7 +3793,8 @@
       "is_chunk": true,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "mas-despacio-por-favor",
@@ -3514,7 +3806,8 @@
       "is_chunk": true,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "como-se-dice",
@@ -3526,7 +3819,8 @@
       "is_chunk": true,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "vamos-a",
@@ -3538,7 +3832,8 @@
       "is_chunk": true,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "voy-a-verb",
@@ -3550,7 +3845,8 @@
       "is_chunk": true,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "nos-vemos",
@@ -3562,7 +3858,8 @@
       "is_chunk": true,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "cuanto-cuesta",
@@ -3574,7 +3871,8 @@
       "is_chunk": true,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "para-aqui",
@@ -3586,7 +3884,8 @@
       "is_chunk": true,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "de",
@@ -3598,7 +3897,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "la",
@@ -3610,7 +3910,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "que-2",
@@ -3622,7 +3923,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "el",
@@ -3634,7 +3936,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "en",
@@ -3646,7 +3949,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "y",
@@ -3658,7 +3962,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "a",
@@ -3670,7 +3975,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "los",
@@ -3682,7 +3988,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "se",
@@ -3694,7 +4001,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "no",
@@ -3706,7 +4014,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "un",
@@ -3718,7 +4027,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "por",
@@ -3730,7 +4040,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "con",
@@ -3742,7 +4053,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "una",
@@ -3754,7 +4066,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "para",
@@ -3766,7 +4079,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "es",
@@ -3778,7 +4092,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "lo",
@@ -3790,7 +4105,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "como-2",
@@ -3802,7 +4118,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "pero",
@@ -3814,7 +4131,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "mas",
@@ -3826,7 +4144,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "por-favor",
@@ -3838,7 +4157,8 @@
       "is_chunk": true,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "quiero",
@@ -3850,7 +4170,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "te-2",
@@ -3862,7 +4183,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "quieres",
@@ -3874,7 +4196,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "con-hielo-con-leche",
@@ -3886,7 +4209,8 @@
       "is_chunk": true,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "buenos-dias",
@@ -3898,7 +4222,8 @@
       "is_chunk": true,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "bienvenido-bienvenida",
@@ -3910,7 +4235,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "soy-de",
@@ -3922,7 +4248,8 @@
       "is_chunk": true,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "buenas-tardes",
@@ -3934,7 +4261,8 @@
       "is_chunk": true,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "encantado-encantada",
@@ -3946,7 +4274,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "de-donde-eres",
@@ -3958,7 +4287,8 @@
       "is_chunk": true,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "ella",
@@ -3970,7 +4300,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "eres-de",
@@ -3982,7 +4313,8 @@
       "is_chunk": true,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "mama",
@@ -3994,7 +4326,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "es-de",
@@ -4006,7 +4339,8 @@
       "is_chunk": true,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "companero-de-cuarto",
@@ -4018,7 +4352,8 @@
       "is_chunk": true,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "solamente",
@@ -4030,7 +4365,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "hermana",
@@ -4042,7 +4378,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "hijo",
@@ -4054,7 +4391,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "tengo",
@@ -4066,7 +4404,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "quiere",
@@ -4078,7 +4417,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "companero-de-trabajo",
@@ -4090,7 +4430,8 @@
       "is_chunk": true,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "amiga",
@@ -4102,7 +4443,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "tio",
@@ -4114,7 +4456,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "en-realidad",
@@ -4126,7 +4469,8 @@
       "is_chunk": true,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "vaso-de",
@@ -4138,7 +4482,8 @@
       "is_chunk": true,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "chao",
@@ -4150,7 +4495,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": "Understood in Mexico, but adiós / nos vemos / bye are more common."
+      "notes": "Understood in Mexico, but adiós / nos vemos / bye are more common.",
+      "understand_only": false
     },
     {
       "id": "perfecto",
@@ -4162,7 +4508,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "que-tal",
@@ -4174,7 +4521,8 @@
       "is_chunk": true,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "hasta-luego",
@@ -4186,7 +4534,8 @@
       "is_chunk": true,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "mi-mejor-amigo",
@@ -4198,7 +4547,8 @@
       "is_chunk": true,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "el-2",
@@ -4210,7 +4560,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "jugo",
@@ -4222,7 +4573,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "soy",
@@ -4234,7 +4586,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "con-azucar",
@@ -4246,7 +4599,8 @@
       "is_chunk": true,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "sandwich",
@@ -4258,7 +4612,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "taco",
@@ -4270,7 +4625,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "helado",
@@ -4282,7 +4638,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "chevere-co",
@@ -4294,7 +4651,8 @@
       "is_chunk": false,
       "region": "CO",
       "mx_equivalent": "chido / padre",
-      "notes": "Mexicans understand it."
+      "notes": "Mexicans understand it.",
+      "understand_only": false
     },
     {
       "id": "anti-chevere-co",
@@ -4306,7 +4664,8 @@
       "is_chunk": true,
       "region": "CO",
       "mx_equivalent": null,
-      "notes": "unverified"
+      "notes": "unverified",
+      "understand_only": false
     },
     {
       "id": "paila-co",
@@ -4318,7 +4677,8 @@
       "is_chunk": false,
       "region": "CO",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "que-mas-co",
@@ -4330,7 +4690,8 @@
       "is_chunk": true,
       "region": "CO",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "parce-parcero-co",
@@ -4342,7 +4703,8 @@
       "is_chunk": false,
       "region": "CO",
       "mx_equivalent": "güey / cuate",
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "bacano-co",
@@ -4354,7 +4716,8 @@
       "is_chunk": false,
       "region": "CO",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "de-una-co",
@@ -4366,7 +4729,8 @@
       "is_chunk": true,
       "region": "CO",
       "mx_equivalent": "sale / órale",
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "listo-co",
@@ -4378,7 +4742,8 @@
       "is_chunk": false,
       "region": "CO",
       "mx_equivalent": null,
-      "notes": "In Mexico listo usually means 'ready'."
+      "notes": "In Mexico listo usually means 'ready'.",
+      "understand_only": false
     },
     {
       "id": "que-pena-co",
@@ -4390,7 +4755,8 @@
       "is_chunk": true,
       "region": "CO",
       "mx_equivalent": null,
-      "notes": "In Colombia this is politeness, not 'what a shame'."
+      "notes": "In Colombia this is politeness, not 'what a shame'.",
+      "understand_only": false
     },
     {
       "id": "tinto-co",
@@ -4402,7 +4768,8 @@
       "is_chunk": false,
       "region": "CO",
       "mx_equivalent": null,
-      "notes": "In Mexico, tinto means red wine."
+      "notes": "In Mexico, tinto means red wine.",
+      "understand_only": false
     },
     {
       "id": "rumbear-co",
@@ -4414,7 +4781,8 @@
       "is_chunk": false,
       "region": "CO",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "guayabo-co",
@@ -4426,7 +4794,8 @@
       "is_chunk": false,
       "region": "CO",
       "mx_equivalent": "cruda / crudo",
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "mono-mona-co",
@@ -4438,7 +4807,8 @@
       "is_chunk": false,
       "region": "CO",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "que-chimba-co",
@@ -4450,7 +4820,8 @@
       "is_chunk": true,
       "region": "CO",
       "mx_equivalent": null,
-      "notes": "Very informal – understand only, don't use it with her family."
+      "notes": "Very informal – understand only, don't use it with her family.",
+      "understand_only": true
     },
     {
       "id": "soy-eres-es",
@@ -4462,7 +4833,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "estoy-estas",
@@ -4474,7 +4846,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "tengo-tienes",
@@ -4486,7 +4859,47 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
+    },
+    {
+      "id": "que-bien",
+      "es": "¡qué bien!",
+      "en": "how nice! / great!",
+      "example_es": null,
+      "topic": "unit_2",
+      "known": false,
+      "is_chunk": true,
+      "region": "neutral",
+      "mx_equivalent": null,
+      "notes": null,
+      "understand_only": false
+    },
+    {
+      "id": "en-serio",
+      "es": "¿en serio?",
+      "en": "seriously? / really?",
+      "example_es": null,
+      "topic": "unit_2",
+      "known": false,
+      "is_chunk": true,
+      "region": "neutral",
+      "mx_equivalent": null,
+      "notes": null,
+      "understand_only": false
+    },
+    {
+      "id": "perdon",
+      "es": "¿perdón?",
+      "en": "sorry? (didn't catch that) / sorry",
+      "example_es": null,
+      "topic": "unit_2",
+      "known": false,
+      "is_chunk": false,
+      "region": "neutral",
+      "mx_equivalent": null,
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "hablo",
@@ -4498,7 +4911,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "entiendo",
@@ -4510,7 +4924,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "mas-despacio",
@@ -4522,7 +4937,8 @@
       "is_chunk": true,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "trabajo-en-que-trabajas",
@@ -4534,7 +4950,8 @@
       "is_chunk": true,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "estudiar",
@@ -4546,7 +4963,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     },
     {
       "id": "salud",
@@ -4558,7 +4976,8 @@
       "is_chunk": false,
       "region": "neutral",
       "mx_equivalent": null,
-      "notes": null
+      "notes": null,
+      "understand_only": false
     }
   ],
   "course_plan": {
@@ -4593,7 +5012,7 @@
       {
         "number": 2,
         "title": "Keep the conversation alive",
-        "goal": "react instead of going silent.",
+        "goal": "react instead of going silent, and understand the Mexican reactions you hear.",
         "item_ids": [
           "me-gusta-te-gusta",
           "claro",
@@ -4601,6 +5020,9 @@
           "bueno",
           "pues",
           "ya",
+          "que-bien",
+          "en-serio",
+          "perdon",
           "neta",
           "que-padre",
           "no-manches",

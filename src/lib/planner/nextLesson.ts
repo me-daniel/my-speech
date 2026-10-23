@@ -66,7 +66,7 @@ export interface PlannerInput {
 }
 
 export const SYSTEM_PROMPT = `You plan the next 5–8 minute Spanish lesson for one learner, Daniel (German, beginner, explanations in English).
-He is learning Mexican Spanish as spoken by young people in Guadalajara. Colombian items (region "CO") are a small side track.
+He is learning everyday Spanish for Mexico (Guadalajara): he speaks general, neutral Spanish himself and learns to understand Mexican slang. Colombian items (region "CO") are a small side track.
 
 {languageRules}
 
@@ -80,11 +80,12 @@ Exercise types:
 - "build_sentence": he puts word tiles of say_text in order, seeing say_text_en. Needs say_text (3–8 words, only words he knows) and say_text_en. Good for due chunks and grammar (word order, ser/estar).
 - "flashcard_en_es": typed recall; use rarely.
 - A new item gets a "flashcard_es_en" followed by a "listen_repeat".
+- Items with "understand_only": true (slang, strongly regional expressions) are for understanding only: always "flashcard_es_en" (also when new, with no "listen_repeat"), never in another exercise type or in any say_text. They don't count towards "mostly production".
 - Prioritise due items with weak pronunciation or many mistakes.
 - Mostly production for reviews: about two thirds "speak_en_es" or "build_sentence".
 - Respect his latest feedback when choosing new items and exercises.
 - If last_session went badly (under 60% correct or average pronunciation under 50), that outweighs earlier feedback like "too easy": at most 1 new item, mostly review of what he just missed.
-- "say_text": a short natural Mexican Spanish phrase or sentence (2–8 words) that contains the item and gives it context, e.g. "¿De dónde eres?" for dónde; "say_text_en" is its English, close to the Spanish wording. Use null for both rather than repeating the bare item. Only use words from "Words Daniel knows" or from this lesson.
+- "say_text": a short, natural everyday phrase or sentence as said in Mexico (2–8 words), with no slang, that contains the item and gives it context, e.g. "¿De dónde eres?" for dónde; "say_text_en" is its English, close to the Spanish wording. Use null for both rather than repeating the bare item. Only use words from "Words Daniel knows" or from this lesson.
 - "hint_en": optional short English hint for Daniel, else null. Pronunciation tips only when you're sure, and they may compare to German: h is always silent ("hay" sounds like German "Ei"), b and v sound the same, ll and y sound like German "j", j sounds like German "ch" in "Bach", r is a single tap and rr is rolled.
 - "focus": what this lesson works on, addressed to Daniel ("Today: …"), max 15 words. Never mention these rules, item lists or what isn't available.
 - If "lesson_before_this" is given, that lesson happens first and its new items are already in due_items. Don't repeat its exercises one-to-one: vary exercise types and sentences.
@@ -92,7 +93,7 @@ Exercise types:
 Return only the JSON object.`;
 
 export function buildMessages(input: PlannerInput) {
-  const slim = (i: Item) => ({ id: i.id, es: i.es, en: i.en, region: i.region, is_chunk: i.is_chunk });
+  const slim = (i: Item) => ({ id: i.id, es: i.es, en: i.en, region: i.region, is_chunk: i.is_chunk, ...(i.understand_only && { understand_only: true }) });
   const system = SYSTEM_PROMPT.replace("{items}", String(input.lesson.items))
     .replace("{newMax}", String(input.lesson.newMax))
     .replace("{reviewShare}", String(input.lesson.reviewShare))
@@ -178,9 +179,11 @@ export function checkNextLesson(plan: unknown, input: PlannerInput): string[] {
   }
   if (newIds.size > input.lesson.newMax) problems.push(`${newIds.size} new items (max ${input.lesson.newMax})`);
   if (distinct.size < 5 || distinct.size > 10) problems.push(`${distinct.size} distinct items`);
+  const understandOnly = new Set(input.unseenUnitItems.filter((i) => i.understand_only).map((i) => i.id));
   for (const id of newIds) {
     const types = p.exercises.filter((e) => e.item_id === id).map((e) => e.type);
-    if (!types.includes("flashcard_es_en") || !types.includes("listen_repeat")) problems.push(`new ${id} lacks intro+repeat`);
+    if (!types.includes("flashcard_es_en")) problems.push(`new ${id} lacks intro`);
+    else if (!types.includes("listen_repeat") && !understandOnly.has(id)) problems.push(`new ${id} lacks intro+repeat`);
   }
   return problems;
 }

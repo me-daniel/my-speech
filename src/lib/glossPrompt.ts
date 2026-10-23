@@ -43,7 +43,7 @@ export const GLOSS_SCHEMA = {
 
 export const GLOSS_SYSTEM = `Explain Mexican Spanish to a beginner, sentence by sentence.
 For each sentence, in order:
-- "words": the sentence split into its words in order, keeping fixed chunks together (e.g. "me llamo", "por favor", "claro que", "¿qué onda?"). Copy the Spanish exactly as written INCLUDING its punctuation (¿ ¡ , . ? !), so joining the "es" parts with spaces gives back the original sentence. Each gets its meaning here in 1–3 English words.
+- "words": the sentence split into its words in order, keeping fixed chunks together (e.g. "me llamo", "por favor", "claro que", "¿qué onda?"). Copy the Spanish exactly as written INCLUDING its punctuation (¿ ¡ , . ? !), so joining the "es" parts with spaces gives back the original sentence. Each gets its meaning here in 1–3 English words; for Mexican slang add "(Mexican slang)", e.g. "how cool! (Mexican slang)".
 - "translation": correct, natural English that stays as close as possible to the Spanish words and order, so each part still maps to the Spanish (e.g. "¿Hay mesa?" → "Is there a table?", not "Do you have a table?"; "¡Claro que te ayudo!" → "Of course I'll help you!").`;
 
 export function glossMessages(text: string) {

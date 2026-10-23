@@ -37,7 +37,7 @@ const SCHEMA = {
 } as const;
 
 const SYSTEM = `Write the Spanish a beginner (A1) needs to talk about himself in small talk with young people in Guadalajara.
-From his notes, write 10–14 short sentences he would say about himself (max 8 words each, first person, simple present tense, common words), and 3–4 short questions to ask back (e.g. "¿Y tú, qué estudias?"). Neutral everyday Mexican Spanish, no slang.
+From his notes, write 10–14 short sentences he would say about himself (max 8 words each, first person, simple present tense, common words), and 3–4 short questions to ask back (e.g. "¿Y tú, qué estudias?"). Neutral everyday Spanish as said in Mexico, no slang.
 Each with its English meaning. Don't invent facts that aren't in his notes.
 
 ${LANGUAGE_RULES}`;
