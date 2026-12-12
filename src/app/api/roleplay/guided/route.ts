@@ -23,7 +23,7 @@ export async function POST(req: Request) {
   const insert = db.prepare("INSERT INTO roleplay_turns (roleplay_id, who, text, created_at) VALUES (?, ?, ?, ?)");
   for (const t of b.turns) {
     insert.run(id, "persona", t.persona, now);
-    insert.run(id, "daniel", t.picked, now);
+    insert.run(id, "learner", t.picked, now);
   }
   if (b.closing) insert.run(id, "persona", b.closing, now);
   scheduleReview(b.sessionId);

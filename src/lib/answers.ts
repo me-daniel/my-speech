@@ -51,7 +51,7 @@ export function checkAnswer(given: string, expected: string, lang: "es" | "en"):
   if (lang === "es") return checkSpanish(given, expected);
   const gi = g.replace(EN_FILLER, "");
   const forms = englishForms(expected);
-  // Accept an exact meaning, or an answer that contains a whole meaning ("my name is Daniel" for "my name is").
+  // Accept an exact meaning, or an answer that contains a whole meaning ("my name is Alex" for "my name is").
   return forms.some((f) => gi === f || (f.length >= 3 && ` ${gi} `.includes(` ${f} `))) ? "correct" : "wrong";
 }
 

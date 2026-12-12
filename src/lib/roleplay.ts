@@ -1,5 +1,5 @@
 import "server-only";
-// Mini role-plays (plan §4.7): a persona (Inkling) talks with Daniel for a few turns, built from the words he
+// Mini role-plays (plan §4.7): a persona (Inkling) talks with the learner for a few turns, built from the words he
 // knows; feedback, a QA check of the persona's lines and pronunciation come afterwards, never mid-scene.
 import { MODELS } from "@/config/app";
 import { SCENES, sceneById } from "@/data/scenes";
@@ -12,6 +12,7 @@ import { activeNotes, runQa } from "@/lib/review";
 import { personaPrompt } from "@/lib/roleplayPrompt";
 import { LANGUAGE_RULES, vocabularyBlock } from "@/lib/style";
 import type { PronunciationResult } from "@/lib/types";
+import { LEARNER_NAME } from "@/config/learner";
 
 type Row = Record<string, unknown>;
 
@@ -22,7 +23,7 @@ export interface RoleplayPlan {
 }
 
 export interface Turn {
-  who: "persona" | "daniel";
+  who: "persona" | "learner";
   text: string;
 }
 
@@ -128,7 +129,7 @@ async function personaSays(roleplayId: number): Promise<string> {
 
   // Models drift above his level; check in code and ask once for a simpler version if needed.
   const vocab = knownVocabulary(known);
-  const names = [scene.persona.name, "Daniel"];
+  const names = [scene.persona.name, LEARNER_NAME];
   const level = checkLevel(line, vocab, names);
   if (level.tooHard) {
     const retry = [...messages];
@@ -192,9 +193,9 @@ export async function startRoleplay(sessionId: number, plan: RoleplayPlan) {
   return { roleplayId, line };
 }
 
-// Daniel's turn → the persona's reply. Pronunciation of his turn is scored afterwards (not blocking).
-export async function danielSays(roleplayId: number, text: string, spoken = false) {
-  const turnId = addTurn(roleplayId, "daniel", text, spoken);
+// The learner's turn → the persona's reply. Pronunciation of his turn is scored afterwards (not blocking).
+export async function learnerSays(roleplayId: number, text: string, spoken = false) {
+  const turnId = addTurn(roleplayId, "learner", text, spoken);
   const rp = getDb().prepare("SELECT max_turns FROM roleplays WHERE id = ?").get(roleplayId) as Row;
   const line = await personaSays(roleplayId);
   const done = turns(roleplayId).filter((t) => t.who === "persona").length >= Number(rp.max_turns);
@@ -246,11 +247,11 @@ export type Suggestion = { es: string; en: string };
 export async function suggestAnswers(roleplayId: number): Promise<Suggestion[]> {
   const rp = getDb().prepare("SELECT scene_id FROM roleplays WHERE id = ?").get(roleplayId) as Row;
   const scene = sceneById(rp.scene_id as string)!;
-  const history = turns(roleplayId).map((t) => `${t.who === "persona" ? scene.persona.name : "Daniel"}: ${t.text}`).join("\n");
+  const history = turns(roleplayId).map((t) => `${t.who === "persona" ? scene.persona.name : LEARNER_NAME}: ${t.text}`).join("\n");
   const res = await chat(MODELS.helper, [
     {
       role: "system",
-      content: `Suggest what Daniel (A1 beginner) could answer next in this Mexican Spanish conversation: two different short, natural replies (max 8 words each) that answer what was just said, built from the words he knows, moving towards his goal: ${scene.goal}. Each with its English meaning.\n\n${LANGUAGE_RULES}\n\n${vocabularyBlock(knownWords())}`,
+      content: `Suggest what ${LEARNER_NAME} (A1 beginner) could answer next in this Mexican Spanish conversation: two different short, natural replies (max 8 words each) that answer what was just said, built from the words he knows, moving towards his goal: ${scene.goal}. Each with its English meaning.\n\n${LANGUAGE_RULES}\n\n${vocabularyBlock(knownWords())}`,
     },
     { role: "user", content: history },
   ], { jsonSchema: HINT_SCHEMA, timeoutMs: 15_000 });
@@ -279,7 +280,7 @@ export async function finishRoleplay(roleplayId: number): Promise<RoleplayFeedba
   if (pending.length) await Promise.race([Promise.all(pending), new Promise((r) => setTimeout(r, 5000))]);
   const all = turns(roleplayId);
   const transcript = all
-    .map((t) => `${t.who === "persona" ? scene.persona.name : t.spoken ? "Daniel (spoken)" : "Daniel (typed)"}: ${t.text}`)
+    .map((t) => `${t.who === "persona" ? scene.persona.name : t.spoken ? `${LEARNER_NAME} (spoken)` : `${LEARNER_NAME} (typed)`}: ${t.text}`)
     .join("\n");
   const personaLines = all.filter((t) => t.who === "persona");
 
@@ -287,8 +288,8 @@ export async function finishRoleplay(roleplayId: number): Promise<RoleplayFeedba
     chat(MODELS.roleplayFeedback, [
       {
         role: "system",
-        content: `You are a friendly Spanish tutor. Daniel (German, A1 beginner, learning Mexican Spanish) just finished this role-play. His goal: ${scene.goal}
-Give short feedback in English, in exactly this format. FIX lines (at most 2) are only for real Spanish mistakes in Daniel's own lines (grammar, word choice, unnatural phrasing). Lines marked "(spoken)" were transcribed by speech recognition: their punctuation, capital letters and accents come from the recognizer, so never correct those. If a line of his is correct Spanish, it gets no FIX line, even if he could have answered more or differently. No FIX lines at all if there were no mistakes. Plain text, no Markdown.
+        content: `You are a friendly Spanish tutor. ${LEARNER_NAME} (German, A1 beginner, learning Mexican Spanish) just finished this role-play. His goal: ${scene.goal}
+Give short feedback in English, in exactly this format. FIX lines (at most 2) are only for real Spanish mistakes in ${LEARNER_NAME}'s own lines (grammar, word choice, unnatural phrasing). Lines marked "(spoken)" were transcribed by speech recognition: their punctuation, capital letters and accents come from the recognizer, so never correct those. If a line of his is correct Spanish, it gets no FIX line, even if he could have answered more or differently. No FIX lines at all if there were no mistakes. Plain text, no Markdown.
 WELL: one specific thing he did well
 FIX: what he said → a more correct or natural version | why, in a few words
 TAKEAWAY: one useful phrase from this scene that he can say himself — its meaning`,
@@ -298,21 +299,21 @@ TAKEAWAY: one useful phrase from this scene that he can say himself — its mean
       .then((r) => r.content)
       .catch((e) => (console.error("[roleplay feedback]", e), "")),
     runQa(
-      personaLines.map((t) => ({ text: t.text, context: `${scene.persona.name} (${scene.persona.role}) to Daniel, addressing him with ${scene.persona.register}` })),
+      personaLines.map((t) => ({ text: t.text, context: `${scene.persona.name} (${scene.persona.role}) to ${LEARNER_NAME}, addressing him with ${scene.persona.register}` })),
       { source: "roleplay", sessionId: Number(rp.session_id), roleplayId },
     ),
   ]);
 
   // Pronunciation of his turns (scored in the background while he was talking).
-  const prons = all.filter((t) => t.who === "daniel" && t.pron).map((t) => JSON.parse(t.pron!) as PronunciationResult);
+  const prons = all.filter((t) => t.who === "learner" && t.pron).map((t) => JSON.parse(t.pron!) as PronunciationResult);
   const words = prons.flatMap((p) => p.words).filter((w) => w.score < 70);
   const met = queueMetItems(personaLines.map((t) => t.text).join(" "));
 
   // Drop "fixes" that only change punctuation/capitals (always) or accents (in spoken turns).
   const parsed = parseFeedback(feedbackText);
-  const danielTurns = all.filter((t) => t.who === "daniel");
+  const learnerTurns = all.filter((t) => t.who === "learner");
   parsed.fixes = parsed.fixes.filter((f) => {
-    const turn = danielTurns.find((t) => foldText(t.text, false).includes(foldText(f.said, false)));
+    const turn = learnerTurns.find((t) => foldText(t.text, false).includes(foldText(f.said, false)));
     const keepAccents = turn ? !turn.spoken : false;
     return foldText(f.said, keepAccents) !== foldText(f.better, keepAccents);
   });

@@ -1,6 +1,6 @@
 import { getDb } from "@/lib/db";
 
-// POST { source, text, context?, sessionId?, roleplayId? } — Daniel flags generated Spanish as odd.
+// POST { source, text, context?, sessionId?, roleplayId? } — the learner flags generated Spanish as odd.
 export async function POST(req: Request) {
   const b = (await req.json()) as { source?: string; text?: string; context?: string; sessionId?: number; roleplayId?: number };
   if (!b.source || !b.text?.trim()) return Response.json({ error: "source and text required" }, { status: 400 });

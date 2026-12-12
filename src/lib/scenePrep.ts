@@ -9,6 +9,7 @@ import { knownWords } from "@/lib/lesson";
 import { chat } from "@/lib/openrouter";
 import { runQa } from "@/lib/review";
 import { LANGUAGE_RULES, vocabularyBlock } from "@/lib/style";
+import { LEARNER_NAME } from "@/config/learner";
 
 export interface Phrase {
   es: string;
@@ -75,14 +76,14 @@ const SCHEMA = {
 
 function prompt(scene: Scene, mode: "guided" | "free") {
   const p = scene.persona;
-  return `You prepare a short role-play for Daniel, a German A1 beginner learning Spanish in Mexico.
+  return `You prepare a short role-play for ${LEARNER_NAME}, a German A1 beginner learning Spanish in Mexico.
 Scene: ${p.name} (${p.role}) — ${scene.setting} ${p.name} addresses him with "${p.register}"${scene.knowsHim.name ? "" : " and doesn't know his name yet"}.
 His goal: ${scene.goal}
 
-1. "phrases": the 4–5 short phrases (max 7 words) Daniel needs most to reach his goal in this scene, each with its English. Build them from words he knows; at most 1 new word per phrase.
+1. "phrases": the 4–5 short phrases (max 7 words) ${LEARNER_NAME} needs most to reach his goal in this scene, each with its English. Build them from words he knows; at most 1 new word per phrase.
 ${
   mode === "guided"
-    ? `2. "turns": a guided dialogue of 4 exchanges. "persona" is what ${p.name} says (1–2 short sentences, mostly words he knows or the phrases above, at most 1 new word). "options" are 3 possible replies for Daniel: exactly one correct, natural reply that fits; two wrong ones — one that doesn't fit what was said, and one with a typical beginner mistake (e.g. ser/estar, tú/usted, wrong form). "why" explains in a few English words why an option is right or wrong.
+    ? `2. "turns": a guided dialogue of 4 exchanges. "persona" is what ${p.name} says (1–2 short sentences, mostly words he knows or the phrases above, at most 1 new word). "options" are 3 possible replies for ${LEARNER_NAME}: exactly one correct, natural reply that fits; two wrong ones — one that doesn't fit what was said, and one with a typical beginner mistake (e.g. ser/estar, tú/usted, wrong form). "why" explains in a few English words why an option is right or wrong.
 3. "closing": ${p.name}'s short last line ending the scene warmly.`
     : `2. "turns": empty array. 3. "closing": empty string.`
 }
@@ -115,11 +116,11 @@ async function generate(sessionId: number, sceneId: string, mode: "guided" | "fr
   out.turns = out.turns.filter((t) => t.persona && t.options.filter((o) => o.correct && o.es).length === 1);
 
   // Everything he'll learn from gets the usual quality check; flagged lines are fixed or dropped.
-  const who = `${scene.persona.name} (${scene.persona.role}) to Daniel, addressing him with ${scene.persona.register}`;
+  const who = `${scene.persona.name} (${scene.persona.role}) to ${LEARNER_NAME}, addressing him with ${scene.persona.register}`;
   const lines = [
-    ...out.phrases.map((p) => ({ text: p.es, context: `a phrase Daniel says in the scene "${scene.title}"` })),
+    ...out.phrases.map((p) => ({ text: p.es, context: `a phrase ${LEARNER_NAME} says in the scene "${scene.title}"` })),
     ...out.turns.map((t) => ({ text: t.persona, context: who })),
-    ...out.turns.map((t) => ({ text: t.options.find((o) => o.correct)!.es, context: `Daniel's correct reply in "${scene.title}"` })),
+    ...out.turns.map((t) => ({ text: t.options.find((o) => o.correct)!.es, context: `${LEARNER_NAME}'s correct reply in "${scene.title}"` })),
   ];
   const qa = await runQa(lines, { source: "roleplay", sessionId });
   const fix = (i: number, text: string) => {

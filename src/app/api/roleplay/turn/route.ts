@@ -1,6 +1,6 @@
 import { after } from "next/server";
 import { azureConfigured } from "@/lib/azure";
-import { danielSays, scoreTurn } from "@/lib/roleplay";
+import { learnerSays, scoreTurn } from "@/lib/roleplay";
 import { sttConfigured, transcribe } from "@/lib/speech";
 
 // POST multipart { roleplayId, text? | audio? } → { you, line, done }
@@ -18,7 +18,7 @@ export async function POST(req: Request) {
   }
   if (!text) return Response.json({ error: "Didn't catch that" }, { status: 422 });
   try {
-    const { turnId, line, done } = await danielSays(roleplayId, text.slice(0, 400), !!wav);
+    const { turnId, line, done } = await learnerSays(roleplayId, text.slice(0, 400), !!wav);
     if (wav && azureConfigured) {
       const scoring = scoreTurn(roleplayId, turnId, wav, text);
       after(() => scoring);

@@ -1,12 +1,13 @@
 // Persona prompt for role-plays. Pure (no server imports), so scripts/bench-roleplay.mts tests the real prompt.
 import type { Scene } from "../data/scenes.ts";
 import { LANGUAGE_RULES, notesBlock, vocabularyBlock } from "./style.ts";
+import { LEARNER_NAME } from "../config/learner.ts";
 
 export function personaPrompt(scene: Scene, maxTurns: number, knownWords: string[], focus: string[], notes: string[]): string {
   const p = scene.persona;
   // He is "he/him" throughout; his name appears only if the persona knows it.
   const name = scene.knowsHim.name
-    ? "His name is Daniel."
+    ? `His name is ${LEARNER_NAME}.`
     : "You don't know his name: don't guess or use any name for him until he tells you his; after that you may use it.";
   const address =
     p.register === "usted"

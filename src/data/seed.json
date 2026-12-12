@@ -69,7 +69,7 @@
       "id": "me",
       "es": "me",
       "en": "me/myself",
-      "example_es": "Me llamo Daniel.",
+      "example_es": "Me llamo {name}.",
       "topic": "core_verbs",
       "known": false,
       "is_chunk": false,
@@ -4655,19 +4655,6 @@
       "understand_only": false
     },
     {
-      "id": "anti-chevere-co",
-      "es": "anti chévere",
-      "en": "uncool / not nice",
-      "example_es": null,
-      "topic": "colombian",
-      "known": false,
-      "is_chunk": true,
-      "region": "CO",
-      "mx_equivalent": null,
-      "notes": "unverified",
-      "understand_only": false
-    },
-    {
       "id": "paila-co",
       "es": "paila",
       "en": "too bad / tough luck / we're screwed",
@@ -4987,7 +4974,7 @@
       {
         "number": 1,
         "title": "Introduce yourself and ask back",
-        "goal": "Me llamo Daniel, soy de Alemania. ¿Y tú, de dónde eres?",
+        "goal": "Me llamo {name}, soy de Alemania. ¿Y tú, de dónde eres?",
         "item_ids": [
           "me-llamo",
           "como-te-llamas",
@@ -5221,7 +5208,6 @@
           "girasol-girasoles",
           "rosa-rosas",
           "vela-velas",
-          "anti-chevere-co",
           "que-pena-co"
         ],
         "week": 2,

@@ -2,12 +2,16 @@ import "server-only";
 import { DatabaseSync } from "node:sqlite";
 import { mkdirSync } from "node:fs";
 import path from "node:path";
-import seed from "@/data/seed.json";
+import { LEARNER_NAME } from "@/config/learner";
+import rawSeed from "@/data/seed.json";
 import type { CoursePlan, Item } from "@/lib/types";
 
 // MY_SPEECH_DATA_DIR lets a test server use its own database instead of the real one.
 export const DATA_DIR = process.env.MY_SPEECH_DATA_DIR ?? path.join(process.cwd(), "data");
 const DB_PATH = path.join(DATA_DIR, "my-speech.db");
+
+// seed.json writes the learner's name as {name}; it's filled in from LEARNER_NAME (.env.local).
+const seed = JSON.parse(JSON.stringify(rawSeed).replaceAll("{name}", () => JSON.stringify(LEARNER_NAME).slice(1, -1))) as typeof rawSeed;
 
 const SCHEMA = `
 CREATE TABLE IF NOT EXISTS items (
@@ -101,7 +105,7 @@ CREATE TABLE IF NOT EXISTS qa_flags (
   issue TEXT NOT NULL,
   fix TEXT
 );
--- Spanish Daniel flagged as odd with the 🚩 button.
+-- Spanish the learner flagged as odd with the 🚩 button.
 CREATE TABLE IF NOT EXISTS user_flags (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   created_at TEXT NOT NULL,
@@ -125,10 +129,10 @@ CREATE TABLE IF NOT EXISTS roleplays (
 CREATE TABLE IF NOT EXISTS roleplay_turns (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   roleplay_id INTEGER NOT NULL REFERENCES roleplays(id),
-  who TEXT NOT NULL, -- persona | daniel
+  who TEXT NOT NULL, -- persona | learner
   text TEXT NOT NULL,
-  pron TEXT, -- Daniel's turns: pronunciation result (scored against his own transcript)
-  spoken INTEGER NOT NULL DEFAULT 0, -- Daniel's turns: transcribed speech (punctuation/accents come from the recognizer)
+  pron TEXT, -- the learner's turns: pronunciation result (scored against his own transcript)
+  spoken INTEGER NOT NULL DEFAULT 0, -- the learner's turns: transcribed speech (punctuation/accents come from the recognizer)
   created_at TEXT NOT NULL
 );
 -- Small learned prompt adjustments (Opus review). Core rules live in style.ts and aren't touched.
@@ -140,7 +144,7 @@ CREATE TABLE IF NOT EXISTS prompt_notes (
   evidence TEXT,
   created_at TEXT NOT NULL,
   removed_at TEXT,
-  removed_by TEXT -- review | daniel
+  removed_by TEXT -- review | learner
 );
 -- Known pitfalls in generated Spanish, used as a regression test for the QA check.
 CREATE TABLE IF NOT EXISTS pitfalls (
@@ -190,6 +194,9 @@ function migrate(d: DatabaseSync) {
     (d.prepare(`PRAGMA table_info(${table})`).all() as { name: string }[]).some((c) => c.name === column);
   if (!has("roleplay_turns", "spoken")) d.exec("ALTER TABLE roleplay_turns ADD COLUMN spoken INTEGER NOT NULL DEFAULT 0");
   if (!has("items", "understand_only")) d.exec("ALTER TABLE items ADD COLUMN understand_only INTEGER NOT NULL DEFAULT 0");
+  // The learner's role was stored under his first name before LEARNER_NAME existed.
+  d.exec(`UPDATE roleplay_turns SET who = 'learner' WHERE who NOT IN ('persona', 'learner')`);
+  d.exec(`UPDATE prompt_notes SET removed_by = 'learner' WHERE removed_by NOT IN ('review', 'learner')`);
 }
 
 // Content fixes in seed.json (English wording, examples, notes, understand-only) reach an existing database, and

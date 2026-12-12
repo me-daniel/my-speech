@@ -31,7 +31,7 @@ export const LEVEL_LIMITS = { unknownWords: 1, sentenceWords: 12, totalWords: 24
 
 export function checkLevel(line: string, vocab: KnownVocabulary, names: string[] = []): LevelResult {
   const nameSet = new Set(names.map(fold));
-  // Capitalised words inside a sentence are names (Memo, Daniel, Don Chuy…).
+  // Capitalised words inside a sentence are names (Memo, Alex, Don Chuy…).
   const inlineNames = [...line.matchAll(/(?<![.!?¿¡]\s*)(?<=\s)([A-ZÁÉÍÓÚÑ][a-záéíóúñ]+)/g)].map((m) => fold(m[1]));
   for (const n of inlineNames) nameSet.add(n);
   const all = words(line);

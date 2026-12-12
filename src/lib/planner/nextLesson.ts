@@ -2,6 +2,7 @@
 // Shared by the app and scripts/bench-planner.ts, so it has no runtime imports.
 import { LANGUAGE_RULES, notesBlock, vocabularyBlock } from "../style.ts";
 import type { Item } from "../types";
+import { LEARNER_NAME } from "../../config/learner.ts";
 
 export const EXERCISE_TYPES = ["flashcard_es_en", "flashcard_en_es", "listen_repeat", "speak_en_es", "build_sentence"] as const;
 
@@ -28,7 +29,7 @@ export const NEXT_LESSON_SCHEMA = {
     additionalProperties: false,
     required: ["focus", "review_ratio", "exercises"],
     properties: {
-      focus: { type: "string", description: "Shown to Daniel: max 15 words, addressed to him." },
+      focus: { type: "string", description: "Shown to the learner: max 15 words, addressed to him." },
       review_ratio: { type: "number", description: "Share of review items, 0–1." },
       exercises: {
         type: "array",
@@ -65,7 +66,7 @@ export interface PlannerInput {
   promptNotes?: string[]; // small learned adjustments (review.ts)
 }
 
-export const SYSTEM_PROMPT = `You plan the next 5–8 minute Spanish lesson for one learner, Daniel (German, beginner, explanations in English).
+export const SYSTEM_PROMPT = `You plan the next 5–8 minute Spanish lesson for one learner, ${LEARNER_NAME} (German, beginner, explanations in English).
 He is learning everyday Spanish for Mexico (Guadalajara): he speaks general, neutral Spanish himself and learns to understand Mexican slang. Colombian items (region "CO") are a small side track.
 
 {languageRules}
@@ -85,9 +86,9 @@ Exercise types:
 - Mostly production for reviews: about two thirds "speak_en_es" or "build_sentence".
 - Respect his latest feedback when choosing new items and exercises.
 - If last_session went badly (under 60% correct or average pronunciation under 50), that outweighs earlier feedback like "too easy": at most 1 new item, mostly review of what he just missed.
-- "say_text": a short, natural everyday phrase or sentence as said in Mexico (2–8 words), with no slang, that contains the item and gives it context, e.g. "¿De dónde eres?" for dónde; "say_text_en" is its English, close to the Spanish wording. Use null for both rather than repeating the bare item. Only use words from "Words Daniel knows" or from this lesson.
-- "hint_en": optional short English hint for Daniel, else null. Pronunciation tips only when you're sure, and they may compare to German: h is always silent ("hay" sounds like German "Ei"), b and v sound the same, ll and y sound like German "j", j sounds like German "ch" in "Bach", r is a single tap and rr is rolled.
-- "focus": what this lesson works on, addressed to Daniel ("Today: …"), max 15 words. Never mention these rules, item lists or what isn't available.
+- "say_text": a short, natural everyday phrase or sentence as said in Mexico (2–8 words), with no slang, that contains the item and gives it context, e.g. "¿De dónde eres?" for dónde; "say_text_en" is its English, close to the Spanish wording. Use null for both rather than repeating the bare item. Only use words from "Words ${LEARNER_NAME} knows" or from this lesson.
+- "hint_en": optional short English hint for ${LEARNER_NAME}, else null. Pronunciation tips only when you're sure, and they may compare to German: h is always silent ("hay" sounds like German "Ei"), b and v sound the same, ll and y sound like German "j", j sounds like German "ch" in "Bach", r is a single tap and rr is rolled.
+- "focus": what this lesson works on, addressed to ${LEARNER_NAME} ("Today: …"), max 15 words. Never mention these rules, item lists or what isn't available.
 - If "lesson_before_this" is given, that lesson happens first and its new items are already in due_items. Don't repeat its exercises one-to-one: vary exercise types and sentences.
 - Never change the unit order or the learner profile.
 Return only the JSON object.`;

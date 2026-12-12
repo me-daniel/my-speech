@@ -4,7 +4,8 @@ import "server-only";
 //   before it's needed. Lesson N+1 was planned the same way while N was running.
 // - If he gave feedback or N went badly, N+1 is re-planned on the spot ("quick") so it reacts immediately.
 // - When a lesson starts, its plan is corrected against what happened since it was made.
-import { LESSON, MODELS, SRS, TRIP_DATE } from "@/config/app";
+import { LESSON, MODELS, SRS } from "@/config/app";
+import { daysUntilTrip } from "@/config/learner";
 import { getDb, getDoc, rowToItem } from "@/lib/db";
 import {
   coursePlan,
@@ -109,7 +110,7 @@ export function gatherPlannerInput(
       item_ids: [...new Set(before.exercises.map((e) => e.item_id))],
       new_item_ids: [...beforeNew],
     },
-    daysToTrip: Math.max(0, Math.ceil((new Date(TRIP_DATE).getTime() - now.getTime()) / 86_400_000)),
+    daysToTrip: daysUntilTrip(now),
     knownWords: [...knownWords(), ...itemsByIds([...beforeNew]).map((i) => i.es)],
     promptNotes: activeNotes("planner"),
     lesson: {

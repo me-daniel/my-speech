@@ -6,9 +6,9 @@ export interface Scene {
   unit: number;
   title: string;
   setting: string; // for the model, from the persona's point of view; never names him
-  goal: string; // shown to Daniel, in English
+  goal: string; // shown to the learner, in English
   // What the persona knows about him. Without his name the persona must not use it until he says it
-  // (otherwise models greet "Daniel" and then ask for his name).
+  // (otherwise models greet the learner by name and then ask for his name).
   knowsHim: { name: boolean; relation: string };
   persona: {
     name: string;

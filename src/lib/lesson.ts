@@ -1,5 +1,6 @@
 import "server-only";
-import { LESSON, SRS, TRIP_DATE } from "@/config/app";
+import { LESSON, SRS } from "@/config/app";
+import { daysUntilTrip } from "@/config/learner";
 import { getDb, getDoc, rowToItem, setDoc } from "@/lib/db";
 import { initialState, schedule, type SrsState } from "@/lib/srs";
 import type { AttemptInput, CoursePlan, Exercise, Item, Lesson, PronunciationResult, Unit } from "@/lib/types";
@@ -269,7 +270,7 @@ export function overview(now = new Date()) {
        WHERE s.pron_score_avg IS NOT NULL AND s.pron_score_avg < ? ORDER BY s.pron_score_avg ASC LIMIT 8`,
     )
     .all(SRS.pronRequeueBelow) as { es: string; score: number }[];
-  const daysToTrip = Math.max(0, Math.ceil((new Date(TRIP_DATE).getTime() - now.getTime()) / 86_400_000));
+  const daysToTrip = daysUntilTrip(now);
   return { currentUnit: { number: unit.number, title: unit.title, goal: unit.goal }, due, lessonsToday, units, weakSounds, weakItems, daysToTrip };
 }
 

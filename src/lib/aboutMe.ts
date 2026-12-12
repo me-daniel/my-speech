@@ -1,5 +1,5 @@
 import "server-only";
-// "About me": Daniel describes himself in English; a model writes short Spanish sentences he can say in small talk
+// "About me": the learner describes himself in English; a model writes short Spanish sentences he can say in small talk
 // (plus questions to ask back). They become items and are introduced as new words in his next lessons.
 import { MODELS } from "@/config/app";
 import { getDb, getDoc, rowToItem, setDoc } from "@/lib/db";
@@ -7,12 +7,13 @@ import { chat } from "@/lib/openrouter";
 import { runQa } from "@/lib/review";
 import { LANGUAGE_RULES } from "@/lib/style";
 import type { Item } from "@/lib/types";
+import { LEARNER_NAME } from "@/config/learner";
 
 type Row = Record<string, unknown>;
 
-export const DEFAULT_FACTS = `My name is Daniel, I'm from Germany.
+export const DEFAULT_FACTS = `My name is ${LEARNER_NAME}, I'm from Germany.
 I'm a developer in Hamburg, and I love cooking and hiking.
-My girlfriend is Colombian and lives in Guadalajara; I'm visiting her soon.
+Next year I'm travelling around Mexico for a few weeks.
 I'm learning Spanish and still speak only a little.`;
 
 const SCHEMA = {
@@ -69,7 +70,7 @@ export async function generateAboutMe(facts: string): Promise<(Item & { learned:
   let phrases = (JSON.parse(res.content) as { phrases: { es: string; en: string }[] }).phrases;
 
   // A beginner learns these by heart, so they get the same quality check as other generated Spanish.
-  const qa = await runQa(phrases.map((p) => ({ text: p.es, context: "a sentence Daniel says about himself in small talk" })), {
+  const qa = await runQa(phrases.map((p) => ({ text: p.es, context: `a sentence ${LEARNER_NAME} says about himself in small talk` })), {
     source: "planner",
   });
   phrases = phrases

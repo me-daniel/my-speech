@@ -1,8 +1,14 @@
-// Builds src/data/seed.json (vocab bank + initial course plan) from section 8 of spanish-app-plan.md.
-// Run: node scripts/build-seed.mjs
-import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
+// Builds src/data/seed.json (vocab bank + initial course plan) from section 8 of the course brief.
+// The brief is personal and not in git: put it at spanish-app-plan.md or point COURSE_BRIEF at it.
+// Run: LEARNER_NAME=<your name> node scripts/build-seed.mjs  (the name is written to seed.json as {name})
+import { existsSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
 
-const md = readFileSync(new URL("../spanish-app-plan.md", import.meta.url), "utf8");
+const briefPath = process.env.COURSE_BRIEF ?? new URL("../spanish-app-plan.md", import.meta.url);
+if (!existsSync(briefPath)) {
+  console.error("No course brief found: set COURSE_BRIEF or add spanish-app-plan.md (git-ignored). src/data/seed.json is committed, so the app runs without it.");
+  process.exit(1);
+}
+const md = readFileSync(briefPath, "utf8");
 const lines = md.split("\n");
 
 // Normalised key used to match the same word/chunk across sections.
@@ -161,7 +167,6 @@ for (const line of lines) {
 // --- 8.4 Colombian track (hand-transcribed; the prose format doesn't parse cleanly) ----
 const CO = [
   { es: "chévere", en: "cool, great", mx: "chido / padre", notes: "Mexicans understand it.", unit: 2 },
-  { es: "anti chévere", en: "uncool / not nice", notes: "unverified", unit: 7 },
   { es: "paila", en: "too bad / tough luck / we're screwed", example: "¡Paila!", unit: 2 },
   { es: "¿qué más?", en: "how's it going?", unit: 2 },
   { es: "parce / parcero", en: "buddy", mx: "güey / cuate", unit: 11 },
@@ -281,7 +286,14 @@ const all = [...items.values()];
 const missing = all.filter((i) => !i.en);
 if (missing.length) console.warn("Missing English:", missing.map((i) => i.es).join(" | "));
 mkdirSync(new URL("../src/data/", import.meta.url), { recursive: true });
-writeFileSync(new URL("../src/data/seed.json", import.meta.url), JSON.stringify({ items: all, course_plan }, null, 2));
+let json = JSON.stringify({ items: all, course_plan }, null, 2);
+const name = process.env.LEARNER_NAME?.trim();
+if (!name) {
+  console.error("Set LEARNER_NAME so your name is written to seed.json as {name}, not in plain text.");
+  process.exit(1);
+}
+json = json.replaceAll(name, () => "{name}");
+writeFileSync(new URL("../src/data/seed.json", import.meta.url), json);
 console.log(`items: ${all.length} (known ${all.filter((i) => i.known).length}, CO ${all.filter((i) => i.region === "CO").length})`);
 for (const u of course_plan.units) console.log(`unit ${u.number} (${u.item_ids.length}): ${u.title}`);
 console.log("unplaced non-known:", all.filter((i) => !i.known && !placed.has(i.id) && i.region !== "CO").map((i) => i.es).join(" | "));

@@ -84,9 +84,6 @@ export const LESSON = {
   missedToAddMax: 3, // items missed last lesson that get added to a plan made ahead
 };
 
-// Trip date for the countdown on the home screen.
-export const TRIP_DATE = "2027-03-15";
-
 // Plan §9. When true, OpenRouter only routes to providers that don't collect/train on data
 // (some models then have no provider). Off for now; may become a switch in the app.
 export const PRIVACY = { denyDataCollection: false };

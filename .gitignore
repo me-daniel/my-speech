@@ -43,3 +43,6 @@ next-env.d.ts
 # local database, TTS cache, secrets
 /data/
 !.env.example
+
+# private course brief (see scripts/build-seed.mjs)
+spanish-app-plan.md

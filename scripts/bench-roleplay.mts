@@ -9,6 +9,7 @@ import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { MODELS as APP_MODELS } from "../src/config/app.ts";
+import { LEARNER_NAME } from "../src/config/learner.ts";
 import { sceneById } from "../src/data/scenes.ts";
 import { QA_SCHEMA, qaMessages, type QaLine, type QaResult } from "../src/lib/qa.ts";
 import { personaPrompt } from "../src/lib/roleplayPrompt.ts";
@@ -77,7 +78,7 @@ const knownWords: string[] = [
 const focus = ["me llamo", "estoy / estás", "¿y tú?", "dónde", "¡qué bien!"];
 
 const SCRIPTS: { sceneId: string; turns: string[] }[] = [
-  { sceneId: "meet-memo", turns: ["Hola. Me llamo Daniel. ¿Y tú?", "Soy de Alemania. ¿De dónde eres?", "¡Qué bien! Mucho gusto, Memo."] },
+  { sceneId: "meet-memo", turns: [`Hola. Me llamo ${LEARNER_NAME}. ¿Y tú?`, "Soy de Alemania. ¿De dónde eres?", "¡Qué bien! Mucho gusto, Memo."] },
   { sceneId: "taqueria", turns: ["Hola. Quiero dos tacos, por favor.", "¿Pica la salsa?", "Una cerveza, por favor. Y la cuenta."] },
 ];
 
@@ -319,8 +320,8 @@ const results = await Promise.all(
       qa(personaLines).then((rs) => rs.filter((r) => !r.ok)),
       AUDIO ? fit(exchanges).then((rs) => rs.filter((r) => !r.ok)) : [],
     ]);
-    // Name leak: the persona says "Daniel" in its opening line although it doesn't know him yet.
-    const leaks = convs.filter((cv) => !cv.scene.knowsHim.name && /daniel/i.test(cv.calls[0]?.text ?? "")).length;
+    // Name leak: the persona says the learner's name in its opening line although it doesn't know him yet.
+    const leaks = convs.filter((cv) => !cv.scene.knowsHim.name && new RegExp(`(^|[^\\p{L}])${LEARNER_NAME.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}($|[^\\p{L}])`, "iu").test(cv.calls[0]?.text ?? "")).length;
     const long = personaLines.filter((l) => l.text.split(/(?<=[.!?])\s+/).length > 3).length;
     return { c, stt, label, convs, personaLines, exchanges, flags, misheard, leaks, long };
   }),

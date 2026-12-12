@@ -8,6 +8,7 @@ import { getDb } from "@/lib/db";
 import { chat } from "@/lib/openrouter";
 import { sayTextUsesItem, type NextLesson, type PlannerInput } from "@/lib/planner/nextLesson";
 import { QA_SCHEMA, qaMessages, type QaLine, type QaResult } from "@/lib/qa";
+import { LEARNER_NAME } from "@/config/learner";
 
 type Row = Record<string, unknown>;
 type Target = "planner" | "roleplay";
@@ -68,7 +69,7 @@ export async function reviewPlanSentences(plan: NextLesson, input: PlannerInput,
     const item = byId.get(e.item_id);
     if (e.say_text) {
       targets.push({ i, field: "say_text" });
-      lines.push({ text: e.say_text, context: `practice sentence for ${itemLabel(item)}, said by Daniel` });
+      lines.push({ text: e.say_text, context: `practice sentence for ${itemLabel(item)}, said by ${LEARNER_NAME}` });
     }
     if (e.hint_en) {
       targets.push({ i, field: "hint_en" });
@@ -120,7 +121,7 @@ export function activeNotes(target: Target): string[] {
 export function setNoteRemoved(id: number, removed: boolean) {
   getDb()
     .prepare("UPDATE prompt_notes SET removed_at = ?, removed_by = ? WHERE id = ?")
-    .run(removed ? new Date().toISOString() : null, removed ? "daniel" : null, id);
+    .run(removed ? new Date().toISOString() : null, removed ? "learner" : null, id);
 }
 
 // --- Opus review --------------------------------------------------------------------------------------
@@ -170,7 +171,7 @@ const REVIEW_SCHEMA = {
   },
 } as const;
 
-const REVIEW_SYSTEM = `You maintain a short list of prompt notes for a Spanish practice app used by one learner, Daniel (German beginner, learning Mexican Spanish of young people in Guadalajara).
+const REVIEW_SYSTEM = `You maintain a short list of prompt notes for a Spanish practice app used by one learner, ${LEARNER_NAME} (German beginner, learning Mexican Spanish of young people in Guadalajara).
 Models in the app write practice sentences (planner) and play conversation partners (roleplay).
 Items tagged Colombian (region CO, e.g. chévere, paila, ¿qué más?, parce) are part of the course on purpose — his girlfriend is Colombian. Sentences for those items must use them; never add notes against them, even if a QA flag complained. Fixed core rules already cover register (tú/usted/ustedes, never vosotros), Mexican vs Spain/Colombian vocabulary and beginner level; you cannot change those.
 Look at the session evidence and decide whether a SMALL adjustment to the notes would prevent a real, recurring problem.
@@ -201,14 +202,14 @@ function evidence(sessionId: number, roleplayId: number | null): string {
       .map((e: { item_id: string; sayText: string }) => `${e.item_id}: ${e.sayText}`);
     parts.push(`Lesson ${sessionId} (${lesson.plannedBy}), focus: ${lesson.focus ?? "–"}`);
     if (sentences.length) parts.push(`Practice sentences shown:\n${sentences.join("\n")}`);
-    if (session.feedback) parts.push(`Daniel's feedback: ${session.feedback}`);
+    if (session.feedback) parts.push(`${LEARNER_NAME}'s feedback: ${session.feedback}`);
   }
   if (roleplayId) {
     const rp = db.prepare("SELECT scene_id, feedback FROM roleplays WHERE id = ?").get(roleplayId) as Row | undefined;
     if (rp) {
       const turns = db.prepare("SELECT who, text FROM roleplay_turns WHERE roleplay_id = ? ORDER BY id").all(roleplayId) as { who: string; text: string }[];
       parts.push(`Role-play "${rp.scene_id}" transcript:\n${turns.map((t) => `${t.who}: ${t.text}`).join("\n")}`);
-      if (rp.feedback) parts.push(`Feedback given to Daniel: ${rp.feedback}`);
+      if (rp.feedback) parts.push(`Feedback given to ${LEARNER_NAME}: ${rp.feedback}`);
     }
   }
   const qa = db
@@ -218,7 +219,7 @@ function evidence(sessionId: number, roleplayId: number | null): string {
   const flags = db
     .prepare("SELECT source, text, context FROM user_flags WHERE session_id = ? OR (roleplay_id IS NOT NULL AND roleplay_id = ?)")
     .all(sessionId, roleplayId ?? -1) as Row[];
-  if (flags.length) parts.push(`Daniel flagged as odd:\n${flags.map((r) => `[${r.source}] "${r.text}"${r.context ? ` (${r.context})` : ""}`).join("\n")}`);
+  if (flags.length) parts.push(`${LEARNER_NAME} flagged as odd:\n${flags.map((r) => `[${r.source}] "${r.text}"${r.context ? ` (${r.context})` : ""}`).join("\n")}`);
   return parts.join("\n\n");
 }
 
