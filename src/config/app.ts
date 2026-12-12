@@ -6,13 +6,19 @@ export const MODELS = {
   //   Gemini 3.8 Flash low 2.0 / 2.4 s, warmest · GPT-Luna low 1.1 / 1.3 s, flatter ·
   //   Sonnet 5.5 low 1.7 / 4.2 s · Inkling@Together 0.7 / 1.7 s but 8/16 lines flagged (e.g. Memo "amiga").
   //   DeepSeek with reasoning (low) was 2–5× slower and no better.
+  //   2026-11-03 (2 runs × 32 calls, reasoning off): DeepSeek V4.1 Flash 1017 @ Together 0.5 / 0.7–0.8 s, 1/64 flags ·
+  //   @ Makora (V4.1 Flash, the previous choice) 0.8 / 1.1–1.4 s · Mercury 3 0.6 / 0.8 s but invents names (Memo's friend "Ana").
   conversation: {
-    slug: "deepseek/deepseek-v4.1-flash",
+    slug: "deepseek/deepseek-v4.1-flash-1017",
     reasoning: { enabled: false },
-    provider: { only: ["makora"], allow_fallbacks: false },
+    provider: { only: ["together"], allow_fallbacks: false },
   },
-  // Retry when the persona model fails or is slow: a different model on different infrastructure.
-  conversationFallback: { slug: "google/gemini-3.8-flash", reasoning: { effort: "low" } },
+  // Tried in order when the persona model fails or takes over 5 s: the same model on another provider
+  // (the endpoint tag pins the regular endpoint, not the US in-region one; Wafer skipped: 6/32 rate-limited on 2026-11-03), then a different model on different infrastructure.
+  conversationFallbacks: [
+    { slug: "deepseek/deepseek-v4.1-flash-1017", reasoning: { enabled: false }, provider: { only: ["inference-net/fp8"], allow_fallbacks: false } },
+    { slug: "inception/mercury-3", reasoning: { enabled: false } },
+  ],
   // Feedback card after a scene: judgment matters more than speed; tested with Gemini.
   roleplayFeedback: { slug: "google/gemini-3.8-flash", reasoning: { effort: "low" } },
   // Small course adjustments after each lesson → writes next_lesson (JSON).

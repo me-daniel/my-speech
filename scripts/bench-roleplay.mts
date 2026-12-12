@@ -37,6 +37,17 @@ const ALL: Candidate[] = [
     { label: `ds-flash@${p} off`, slug: "deepseek/deepseek-v4.1-flash", reasoning: { enabled: false }, provider: { only: [p], allow_fallbacks: false } },
     { label: `ds-flash@${p} low`, slug: "deepseek/deepseek-v4.1-flash", reasoning: { effort: "low" }, provider: { only: [p], allow_fallbacks: false } },
   ]),
+  // The 2026-10-17 snapshot (no Makora endpoint); Together and Wafer had the lowest latency on OpenRouter's stats (2026-11-03).
+  { label: "ds-flash-1017 off", slug: "deepseek/deepseek-v4.1-flash-1017", reasoning: { enabled: false } },
+  ...["together", "wafer"].map((p) => ({
+    label: `ds-flash-1017@${p} off`,
+    slug: "deepseek/deepseek-v4.1-flash-1017",
+    reasoning: { enabled: false },
+    provider: { only: [p], allow_fallbacks: false },
+  })),
+  // Diffusion LLM (Inception only): writes the whole reply in parallel steps instead of token by token.
+  { label: "mercury-3 off", slug: "inception/mercury-3", reasoning: { enabled: false } },
+  { label: "mercury-3 low", slug: "inception/mercury-3", reasoning: { effort: "low" } },
 ];
 const args = process.argv.slice(2);
 const AUDIO = args.find((a) => a.startsWith("--audio"));

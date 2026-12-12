@@ -153,16 +153,16 @@ async function personaSays(roleplayId: number): Promise<string> {
   return line;
 }
 
-// Persona calls are logged (time or error); a failed or slow call is retried once on the fallback model.
+// Persona calls are logged (time or error); a failed or slow call is retried on each fallback in turn.
 async function chatLogged(sessionId: number, messages: Parameters<typeof chat>[1]) {
   let lastError: unknown;
-  for (const [i, model] of [MODELS.conversation, MODELS.conversationFallback].entries()) {
+  for (const [i, model] of [MODELS.conversation, ...MODELS.conversationFallbacks].entries()) {
     const attempt = i + 1;
     const t0 = performance.now();
     try {
-      const res = await chat(model, messages, { timeoutMs: 20_000 });
+      const res = await chat(model, messages, { timeoutMs: 5_000 });
       if (!res.content.trim()) throw new Error("empty reply");
-      logPersona(sessionId, model.slug, res.ms, res.cost, true, attempt > 1 ? "ok on fallback" : null);
+      logPersona(sessionId, model.slug, res.ms, res.cost, true, attempt > 1 ? `ok on fallback ${attempt - 1}` : null);
       return res;
     } catch (e) {
       lastError = e;
