@@ -32,7 +32,7 @@ export function AboutMeForm({ initialFacts, initialItems }: { initialFacts: stri
           value={facts}
           onChange={(e) => setFacts(e.target.value)}
           rows={7}
-          className="w-full rounded-lg border border-line bg-transparent p-3 text-sm"
+          className="field w-full"
           placeholder="I study…, I like…, I'm visiting…"
         />
         <button className="btn-primary w-full" onClick={generate} disabled={busy || !facts.trim()}>
@@ -47,20 +47,18 @@ export function AboutMeForm({ initialFacts, initialItems }: { initialFacts: stri
       {items.length > 0 && (
         <section className="card space-y-3">
           <h2 className="font-semibold">Your phrases</h2>
-          <ul className="space-y-2.5">
+          <ul className="divide-y divide-line">
             {items.map((i) => (
-              <li key={i.id} className="flex items-start justify-between gap-3">
-                <div>
-                  <p className="font-medium">
-                    {i.es}{" "}
-                    <button onClick={() => void playSpanish(i.es, "MX")} aria-label="Play">🔊</button>
-                  </p>
+              <li key={i.id} className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
+                <button className="shrink-0 rounded-full bg-tint" onClick={() => void playSpanish(i.es, "MX")} aria-label="Play">🔊</button>
+                <div className="flex-1">
+                  <p className="font-semibold">{i.es}</p>
                   <p className="text-sm text-muted">{i.en}</p>
                 </div>
                 {i.learned ? (
-                  <span className="shrink-0 text-xs text-good">learned</span>
+                  <span className="shrink-0 text-xs font-semibold text-good">learned</span>
                 ) : (
-                  <button className="shrink-0 text-sm text-muted" onClick={() => remove(i.id)} aria-label="Remove phrase">
+                  <button className="shrink-0 rounded-full text-muted hover:bg-bad/10 hover:text-bad" onClick={() => remove(i.id)} aria-label="Remove phrase">
                     ✕
                   </button>
                 )}

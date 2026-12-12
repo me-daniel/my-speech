@@ -11,7 +11,7 @@ export function TranslateButton({ text, align = "center" }: { text: string; alig
   return (
     <button
       type="button"
-      className="text-sm text-muted underline"
+      className="text-action"
       disabled={gloss === "loading"}
       onClick={async () => {
         setGloss("loading");

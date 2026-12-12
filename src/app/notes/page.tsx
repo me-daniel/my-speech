@@ -23,10 +23,10 @@ export default async function NotesPage() {
   return (
     <div className="flex flex-1 flex-col gap-5">
       <header className="flex items-center gap-3">
-        <Link href="/" className="text-muted" aria-label="Home">←</Link>
-        <h1 className="text-xl font-bold">Prompt notes</h1>
+        <Link href="/" className="icon-link" aria-label="Home">←</Link>
+        <h1 className="page-title">Prompt notes</h1>
       </header>
-      <p className="text-sm text-muted">
+      <p className="text-[0.9375rem] leading-relaxed text-muted">
         After role-plays and lessons with a problem, Opus reviews the session and may change up to 2 of these notes. The fixed
         language rules aren&rsquo;t touched.
       </p>
@@ -37,12 +37,12 @@ export default async function NotesPage() {
         {active.map((n) => (
           <div key={n.id} className="space-y-1 border-t border-line pt-3 first-of-type:border-0 first-of-type:pt-0">
             <p>
-              <span className="mr-2 rounded bg-line px-1.5 py-0.5 text-xs">{n.target}</span>
+              <span className="mr-2 rounded-md bg-tint px-2 py-1 text-xs font-semibold text-accent">{n.target}</span>
               {n.text}
             </p>
             <p className="text-sm text-muted">Why: {n.reason}</p>
             {n.evidence && <p className="text-sm italic text-muted">“{n.evidence}”</p>}
-            <div className="flex justify-between text-xs text-muted">
+            <div className="flex items-center justify-between text-xs tabular-nums text-muted">
               <span>{date(n.created_at)}</span>
               <NoteToggle id={n.id} removed={false} />
             </div>

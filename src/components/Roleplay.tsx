@@ -10,7 +10,7 @@ import type { Gloss } from "@/lib/glossPrompt";
 import { scoreColor } from "./ListenRepeat";
 
 interface Bubble {
-  who: "persona" | "daniel";
+  who: "persona" | "learner";
   text: string;
   gloss?: Gloss | null; // word-by-word meaning, once asked for (null = unavailable)
 }
@@ -128,7 +128,7 @@ export function Roleplay({
       return;
     }
     const { you, line, done } = (await res.json()) as { you: string; line: string; done: boolean };
-    setBubbles((b) => [...b, { who: "daniel", text: you }, { who: "persona", text: line }]);
+    setBubbles((b) => [...b, { who: "learner", text: you }, { who: "persona", text: line }]);
     setPhase(done ? "done" : "yourTurn");
     personaSpoke(line, roleplayId!, done);
   };
@@ -198,11 +198,11 @@ export function Roleplay({
   return (
     <div className="flex flex-1 flex-col gap-4">
       <header className="text-center">
-        <p className="text-sm font-medium uppercase tracking-wide text-muted">
+        <p className="eyebrow">
           {spec.kind === "milestone" ? "🏁 Milestone scene" : "🎭 Role-play"} · {spec.title}
         </p>
         <p className="mt-1 text-sm">🎯 {spec.goal}</p>
-        <button className="mt-1 text-xs text-muted underline" onClick={onDone}>
+        <button className="text-action" onClick={onDone}>
           Skip scene
         </button>
       </header>
@@ -210,12 +210,12 @@ export function Roleplay({
       <div className="flex flex-1 flex-col gap-3">
         {bubbles.map((b, i) =>
           b.who === "persona" ? (
-            <div key={i} className="card max-w-[85%] self-start space-y-2 p-4">
-              <p className="text-xs font-semibold text-muted">{persona.name}</p>
+            <div key={i} className="card dialogue">
+              <p className="text-sm font-semibold text-accent">{persona.name}</p>
               <p className="text-lg">{b.text}</p>
               {b.gloss && <GlossView gloss={b.gloss} align="start" />}
               {b.gloss === null && <p className="text-sm text-muted">(translation unavailable)</p>}
-              <div className="flex items-center gap-3 text-sm">
+              <div className="flex flex-wrap items-center gap-1 text-sm">
                 <button onClick={() => say(b.text)} aria-label="Play again">🔊</button>
                 <button onClick={() => say(b.text, true)} aria-label="Play slowly">🐢</button>
                 {b.gloss === undefined && (
@@ -227,18 +227,18 @@ export function Roleplay({
               </div>
             </div>
           ) : (
-            <div key={i} className="max-w-[85%] self-end rounded-2xl bg-accent px-4 py-3 text-lg text-on-accent">
+            <div key={i} className="reply">
               {b.text}
             </div>
           ),
         )}
-        {phase === "starting" && !error && <p className="animate-pulse text-muted">{persona.name} is coming over…</p>}
-        {phase === "sending" && <p className="animate-pulse text-muted">{persona.name} is answering…</p>}
+        {phase === "starting" && !error && <p className="text-muted">{persona.name} is coming over…</p>}
+        {phase === "sending" && <p className="text-muted">{persona.name} is answering…</p>}
         {showSuggestions && phase === "yourTurn" && (
-          <div className="space-y-2 rounded-xl border border-dashed border-line p-3 text-sm">
+          <div className="space-y-2 rounded-2xl bg-tint p-4 text-sm">
             <p className="text-xs text-muted">💡 You could say…</p>
             {suggestions === null ? (
-              <p className="animate-pulse text-muted">Thinking of something you could say…</p>
+              <p className="text-muted">Thinking of something you could say…</p>
             ) : suggestions.length === 0 ? (
               <p className="text-muted">No suggestion right now – try anything simple!</p>
             ) : (
@@ -268,7 +268,7 @@ export function Roleplay({
         <div ref={bottom} />
       </div>
 
-      <div className="sticky bottom-0 space-y-2 bg-background pt-2">
+      <div className="scene-actions space-y-2">
         {phase === "done" || phase === "loadingFeedback" ? (
           <button className="btn-primary w-full" onClick={showFeedback} disabled={phase === "loadingFeedback"}>
             {phase === "loadingFeedback" ? "Preparing feedback…" : "See feedback"}
@@ -292,7 +292,7 @@ export function Roleplay({
               autoCapitalize="off"
               autoCorrect="off"
               disabled={phase !== "yourTurn"}
-              className="min-w-0 flex-1 rounded-xl border border-line bg-surface px-4 py-3 text-lg"
+              className="field flex-1"
             />
             <button className="btn-primary px-4 py-2.5 text-base" disabled={phase !== "yourTurn" || !draft.trim()}>
               Send
@@ -308,12 +308,12 @@ export function Roleplay({
           </button>
         )}
         {phase !== "done" && phase !== "loadingFeedback" && (
-          <div className="flex justify-between text-sm">
-            <button className="text-muted underline" onClick={askHint} disabled={phase !== "yourTurn" || showSuggestions}>
+          <div className="flex flex-wrap justify-between gap-x-2">
+            <button className="text-action" onClick={askHint} disabled={phase !== "yourTurn" || showSuggestions}>
               💡 What could I say?
             </button>
             {azure && (
-              <button className="text-muted underline" onClick={() => setTyping(!typing)}>
+              <button className="text-action" onClick={() => setTyping(!typing)}>
                 {typing ? "🎙️ Speak instead" : "⌨️ Type instead"}
               </button>
             )}
@@ -327,7 +327,7 @@ export function Roleplay({
 function FeedbackCard({ feedback: f, persona, onDone }: { feedback: RoleplayFeedback; persona: string; onDone: () => void }) {
   return (
     <div className="flex flex-1 flex-col gap-4">
-      <h1 className="text-center text-2xl font-bold">¡Bien hecho!</h1>
+      <h1 className="page-title text-center">¡Bien hecho!</h1>
       {f.well && <section className="card"><p>👍 {f.well}</p></section>}
       {f.fixes.length > 0 && (
         <section className="card space-y-3">
@@ -350,7 +350,7 @@ function FeedbackCard({ feedback: f, persona, onDone }: { feedback: RoleplayFeed
           {f.weakWords.length > 0 && (
             <ul className="flex flex-wrap gap-2">
               {f.weakWords.map((w, i) => (
-                <li key={i} className="rounded-md border border-line px-2 py-1 text-sm">
+                <li key={i} className="score-chip">
                   {w.word} <span className={scoreColor(w.score)}>{w.score}</span>
                 </li>
               ))}

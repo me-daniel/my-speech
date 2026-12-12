@@ -84,7 +84,7 @@ export function AnswerInput({
           autoCorrect="off"
           spellCheck={false}
           disabled={phase !== "idle"}
-          className="min-w-0 flex-1 rounded-xl border border-line bg-surface px-4 py-3 text-lg"
+          className="field flex-1 max-[360px]:px-2.5"
         />
         {azure &&
           !voiceFirst &&
@@ -93,7 +93,7 @@ export function AnswerInput({
               ⏹
             </button>
           ) : (
-            <button type="button" onClick={record} disabled={phase !== "idle"} className="btn-secondary px-4" aria-label="Answer by voice">
+            <button type="button" onClick={record} disabled={phase !== "idle"} className="btn-secondary px-2.5" aria-label="Answer by voice">
               {phase === "transcribing" ? "…" : `🎙️ ${lang === "es" ? "ES" : "EN"}`}
             </button>
           ))}

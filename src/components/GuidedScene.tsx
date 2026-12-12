@@ -70,7 +70,7 @@ export function GuidedScene({
   return (
     <div className="flex flex-1 flex-col gap-4">
       <header className="text-center">
-        <p className="text-sm font-medium uppercase tracking-wide text-muted">📖 Guided scene · {spec.title}</p>
+        <p className="eyebrow">📖 Guided scene · {spec.title}</p>
         <p className="mt-1 text-sm">Pick what you would answer. Next time you&rsquo;ll talk freely.</p>
       </header>
 
@@ -78,7 +78,7 @@ export function GuidedScene({
         {history.map((h, i) => (
           <div key={i} className="contents">
             <Bubble name={persona.name} text={h.persona} onPlay={() => say(h.persona)} />
-            <div className="max-w-[85%] self-end rounded-2xl bg-accent px-4 py-3 text-lg text-on-accent">{h.picked}</div>
+            <div className="reply">{h.picked}</div>
           </div>
         ))}
         {turn ? (
@@ -94,7 +94,7 @@ export function GuidedScene({
                     disabled={solved || isWrong}
                     onClick={() => pick(i)}
                     className={`w-full rounded-xl border-2 px-4 py-3 text-left transition ${
-                      isRight ? "border-good bg-good/10" : isWrong ? "border-bad/60 opacity-70" : "border-line bg-surface"
+                      isRight ? "border-good bg-good/5" : isWrong ? "border-bad bg-bad/5" : "border-control bg-surface"
                     }`}
                   >
                     <span className="text-lg">{o.es}</span>
@@ -115,7 +115,7 @@ export function GuidedScene({
         <div ref={bottom} />
       </div>
 
-      <div className="sticky bottom-0 bg-background pt-2">
+      <div className="scene-actions">
         {turn && solved && (
           <button className="btn-primary w-full" onClick={next}>
             Next →
@@ -138,10 +138,10 @@ export function GuidedScene({
 
 function Bubble({ name, text, onPlay }: { name: string; text: string; onPlay: () => void }) {
   return (
-    <div className="card max-w-[85%] self-start space-y-2 p-4">
-      <p className="text-xs font-semibold text-muted">{name}</p>
+    <div className="card dialogue">
+      <p className="text-sm font-semibold text-accent">{name}</p>
       <p className="text-lg">{text}</p>
-      <div className="flex items-center gap-3 text-sm">
+      <div className="flex flex-wrap items-center gap-1 text-sm">
         <button onClick={onPlay} aria-label="Play again">🔊</button>
         <TranslateButton key={text} text={text} align="start" />
       </div>

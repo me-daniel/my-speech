@@ -69,13 +69,13 @@ export function SceneWarmup({
     }
   };
 
-  if (prep === "loading") return <p className="flex flex-1 items-center justify-center animate-pulse text-muted">Getting the scene ready…</p>;
+  if (prep === "loading") return <p className="flex flex-1 items-center justify-center text-muted">Getting the scene ready…</p>;
   if (!prep) return null;
 
   return (
     <div className="flex flex-1 flex-col gap-5">
       <header className="text-center">
-        <p className="text-sm font-medium uppercase tracking-wide text-muted">
+        <p className="eyebrow">
           🔥 Warm-up · {spec.title}
         </p>
         <p className="mt-1 text-sm">🎯 {spec.goal}</p>
@@ -83,16 +83,16 @@ export function SceneWarmup({
       <p className="text-center text-sm text-muted">
         Phrases you&rsquo;ll need{prep.mode === "guided" ? " – then you pick the right replies in a guided scene" : ""}. Listen, and say each once if you like.
       </p>
-      <ul className="card space-y-3">
+      <ul className="card divide-y divide-line">
         {prep.phrases.map((p, i) => {
           const s = scores[i];
           return (
-            <li key={i} className="flex items-center justify-between gap-3">
+            <li key={i} className="flex items-center justify-between gap-2 py-3 first:pt-0 last:pb-0">
               <div>
                 <p className="text-lg font-medium">{p.es}</p>
                 <p className="text-sm text-muted">{p.en}</p>
               </div>
-              <div className="flex shrink-0 items-center gap-2">
+              <div className="flex shrink-0 items-center gap-1 *:rounded-full *:bg-tint">
                 <button onClick={() => void playSpanish(p.es, spec.persona.region === "CO" ? "CO" : "MX")} aria-label="Play">🔊</button>
                 {azure &&
                   (s === "recording" ? (

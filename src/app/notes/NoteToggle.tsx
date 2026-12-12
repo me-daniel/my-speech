@@ -5,7 +5,7 @@ export function NoteToggle({ id, removed }: { id: number; removed: boolean }) {
   const router = useRouter();
   return (
     <button
-      className="text-sm text-muted underline"
+      className="text-action shrink-0"
       onClick={async () => {
         await fetch("/api/notes", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, removed: !removed }) });
         router.refresh();

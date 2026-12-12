@@ -126,11 +126,11 @@ export function LessonRunner() {
   return (
     <div className="flex flex-1 flex-col gap-4">
       <header className="flex items-center gap-3">
-        <Link href="/" className="text-muted" aria-label="Quit lesson">✕</Link>
-        <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-line">
-          <div className="h-full rounded-full bg-accent transition-all" style={{ width: `${(index / queue.length) * 100}%` }} />
+        <Link href="/" className="icon-link" aria-label="Quit lesson">✕</Link>
+        <div className="progress-track h-2.5 flex-1">
+          <div className="transition-[width]" style={{ width: `${(index / queue.length) * 100}%` }} />
         </div>
-        <span className="text-sm text-muted">Unit {lesson.unit.number}</span>
+        <span className="rounded-full bg-tint px-3 py-1.5 text-sm font-semibold text-accent">Unit {lesson.unit.number}</span>
       </header>
       {index === 0 && lesson.focus && <p className="text-center text-sm text-muted">🎯 {lesson.focus}</p>}
       {ex.type === "listen_repeat" ? (
@@ -179,8 +179,8 @@ function Summary({
     setFeedback(feedback.includes(c) ? feedback.replace(c, "").replace(/^[,\s]+|[,\s]+$/g, "") : feedback ? `${feedback}, ${c}` : c);
   return (
     <div className="flex flex-1 flex-col gap-5">
-      <h1 className="text-center text-2xl font-bold">¡Lección terminada!</h1>
-      <div className="card grid grid-cols-2 gap-2 text-center">
+      <h1 className="page-title text-center">¡Lección terminada!</h1>
+      <div className="card grid grid-cols-2 divide-x divide-line text-center tabular-nums">
         <div>
           <div className="text-3xl font-bold">
             {summary.correct}/{summary.attempts}
@@ -200,7 +200,7 @@ function Summary({
           <h2 className="font-semibold">Words to work on</h2>
           <ul className="flex flex-wrap gap-2">
             {summary.weakWords.slice(0, 10).map((w, i) => (
-              <li key={i} className="rounded-md border border-line px-2 py-1 text-sm">
+              <li key={i} className="score-chip">
                 {w.word} <span className={scoreColor(w.score)}>{w.score}</span>
               </li>
             ))}
@@ -212,7 +212,7 @@ function Summary({
           <h2 className="font-semibold">Sounds to work on</h2>
           <ul className="flex flex-wrap gap-2">
             {summary.weakSounds.slice(0, 8).map((s) => (
-              <li key={s.phoneme} className="rounded-md border border-line px-2 py-1 font-mono text-sm">
+              <li key={s.phoneme} className="score-chip flex-wrap font-mono">
                 /{s.phoneme}/ <span className={scoreColor(s.score)}>{s.score}</span>{" "}
                 <span className="font-sans text-muted">as in {s.example}</span>
               </li>
@@ -228,7 +228,7 @@ function Summary({
             <button
               key={c}
               onClick={() => toggleChip(c)}
-              className={`rounded-full border px-3 py-1 text-sm ${feedback.includes(c) ? "border-accent bg-accent text-on-accent" : "border-line"}`}
+              className={`rounded-full border px-3 py-1 text-sm font-medium ${feedback.includes(c) ? "border-accent bg-accent text-on-accent" : "border-control"}`}
             >
               {c}
             </button>
@@ -238,7 +238,7 @@ function Summary({
           value={feedback}
           onChange={(e) => setFeedback(e.target.value)}
           placeholder="Anything else? e.g. “I need words for meeting her parents”"
-          className="w-full rounded-lg border border-line bg-transparent p-3 text-sm"
+          className="field w-full"
           rows={2}
         />
       </section>

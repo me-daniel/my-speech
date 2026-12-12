@@ -133,18 +133,18 @@ export function ListenRepeat({
 
   return (
     <div className="flex flex-1 flex-col gap-6">
-      <p className="text-center text-sm font-medium uppercase tracking-wide text-muted">
+      <p className="eyebrow text-center">
         {twoStep && stage === "sentence" ? "Now in a sentence" : "Listen and repeat"}
       </p>
-      <div className="card flex flex-col items-center gap-4 py-8">
+      <div className="card practice-card">
         {phase === "scored" && result ? (
-          <p className="text-center text-3xl font-semibold leading-snug">
+          <p className="prompt">
             {result.words.length
               ? result.words.map((w, i) => (
                   <button
                     key={i}
                     onClick={() => setOpenWord(w)}
-                    className={`mx-1 underline decoration-dotted underline-offset-4 ${scoreColor(w.score)}`}
+                    className={`mx-1 max-w-full underline decoration-dotted underline-offset-4 ${scoreColor(w.score)}`}
                   >
                     {w.word}
                   </button>
@@ -152,7 +152,7 @@ export function ListenRepeat({
               : text}
           </p>
         ) : (
-          <p className="text-center text-3xl font-semibold leading-snug">{text}</p>
+          <p className="prompt">{text}</p>
         )}
         {translation && <p className="text-center text-muted">{translation}</p>}
         {isSentence && <TranslateButton key={text} text={text} />}
@@ -209,12 +209,12 @@ export function ListenRepeat({
           </div>
         )}
         {twoStep && stage === "sentence" && phase === "idle" && (
-          <button className="w-full text-sm text-muted underline" onClick={() => finish(null)}>
+          <button className="text-action w-full" onClick={() => finish(null)}>
             Skip the sentence
           </button>
         )}
         {(phase === "idle" || phase === "recording") && !(twoStep && stage === "sentence") && (
-          <button className="w-full text-sm text-muted underline" onClick={onSkip}>
+          <button className="text-action w-full" onClick={onSkip}>
             Can’t speak right now – skip
           </button>
         )}
@@ -227,7 +227,7 @@ function ScorePanel({ result, openWord }: { result: PronunciationResult; openWor
   const weak = result.words.filter((w) => w.score < 70 || w.errorType !== "None");
   return (
     <div className="card space-y-3">
-      <div className="grid grid-cols-4 gap-2 text-center">
+      <div className="grid grid-cols-2 gap-2 text-center tabular-nums min-[360px]:grid-cols-4">
         {[
           ["Overall", result.pronScore],
           ["Accuracy", result.accuracy],

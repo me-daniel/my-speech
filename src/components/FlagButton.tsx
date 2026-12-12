@@ -10,13 +10,16 @@ export function FlagButton(props: { source: string; text: string; context?: stri
       disabled={flagged}
       title="This looks wrong or unnatural"
       aria-label="Flag as wrong or unnatural"
-      className={`text-sm ${flagged ? "text-muted" : "opacity-60 hover:opacity-100"}`}
+      className="inline-flex items-center justify-center gap-1.5 rounded-full align-middle text-sm text-clay hover:bg-clay/10"
       onClick={async () => {
         setFlagged(true);
         await fetch("/api/flag", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(props) });
       }}
     >
-      {flagged ? "🚩 flagged" : "🚩"}
+      <svg aria-hidden="true" className={`line-icon ${flagged ? "fill-current" : ""}`} viewBox="0 0 24 24">
+        <path d="M5 21V4c5-4 9 4 15 0v10c-6 4-10-4-15 0" />
+      </svg>
+      {flagged && "flagged"}
     </button>
   );
 }

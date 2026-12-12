@@ -8,10 +8,10 @@ export default async function AboutMePage() {
   return (
     <div className="flex flex-1 flex-col gap-5">
       <header className="flex items-center gap-3">
-        <Link href="/" className="text-muted" aria-label="Home">←</Link>
-        <h1 className="text-xl font-bold">About me</h1>
+        <Link href="/" className="icon-link" aria-label="Home">←</Link>
+        <h1 className="page-title">About me</h1>
       </header>
-      <p className="text-sm text-muted">
+      <p className="text-[0.9375rem] leading-relaxed text-muted">
         Write a few lines about yourself in English: what you study or do, what you like, why you&rsquo;re in Guadalajara.
         You get short Spanish sentences for small talk, and they come up as new words in your next lessons.
       </p>

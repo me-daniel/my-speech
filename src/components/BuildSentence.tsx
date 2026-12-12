@@ -46,10 +46,10 @@ export function BuildSentence({
 
   return (
     <div className="flex flex-1 flex-col gap-6">
-      <p className="text-center text-sm font-medium uppercase tracking-wide text-muted">Build the sentence</p>
-      <div className="card flex flex-col items-center gap-4 py-8">
-        <p className="text-center text-2xl font-semibold">{exercise.sayTextEn}</p>
-        <div className="flex min-h-12 w-full flex-wrap justify-center gap-2 border-b border-line pb-3">
+      <p className="eyebrow text-center">Build the sentence</p>
+      <div className="card practice-card">
+        <p className="prompt">{exercise.sayTextEn}</p>
+        <div className="flex min-h-14 w-full flex-wrap justify-center gap-2 border-b border-dashed border-control pb-3">
           {picked.map((id) => (
             <button
               key={id}
@@ -58,7 +58,7 @@ export function BuildSentence({
                 setPicked(picked.filter((p) => p !== id));
                 if (outcome === "retry") setOutcome(null);
               }}
-              className="rounded-lg border border-accent bg-accent/10 px-3 py-1.5 text-lg"
+              className="rounded-xl border border-accent bg-tint px-3 py-1.5 text-lg font-medium text-accent"
             >
               {tiles.find((x) => x.id === id)!.t}
             </button>
@@ -91,7 +91,7 @@ export function BuildSentence({
                   setPicked([...picked, id]);
                   if (outcome === "retry") setOutcome(null);
                 }}
-                className={`rounded-lg border px-3 py-1.5 text-lg ${used ? "border-line text-transparent" : "border-line bg-surface"}`}
+                className={`rounded-xl border px-3 py-1.5 text-lg font-medium ${used ? "border-dashed border-line text-transparent" : "border-control bg-surface shadow-sm"}`}
               >
                 {t}
               </button>

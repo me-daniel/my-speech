@@ -28,8 +28,8 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
-      <body className="min-h-full">
-        <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col px-4 py-5">{children}</main>
+      <body className="min-h-full font-sans">
+        <main className="app-shell mx-auto flex min-h-dvh w-full flex-col">{children}</main>
       </body>
     </html>
   );

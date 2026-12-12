@@ -131,11 +131,11 @@ export function Flashcard({
 
   return (
     <div className="flex flex-1 flex-col gap-6">
-      <p className="text-center text-sm font-medium uppercase tracking-wide text-muted">
+      <p className="eyebrow text-center">
         {isNew ? "New word – what might it mean?" : esFirst ? "What does this mean?" : speak ? "Say it in Spanish" : "How do you say…"}
       </p>
-      <div className="card flex flex-col items-center gap-4 py-10">
-        <p className="text-center text-3xl font-semibold">{promptText}</p>
+      <div className="card practice-card">
+        <p className="prompt">{promptText}</p>
         <RegionTag item={item} />
         {esFirst && <PlayButtons text={say} region={item.region} />}
         {revealed && (
@@ -158,7 +158,7 @@ export function Flashcard({
       </div>
       <div className="mt-auto">
         {!revealed && checking ? (
-          <p className="animate-pulse text-center text-muted">Checking your answer…</p>
+          <p className="text-center text-muted">Checking your answer…</p>
         ) : !revealed ? (
           <div className="space-y-3">
             {firstTry && (
@@ -246,7 +246,7 @@ function VerdictLine({
       <p className="text-muted">
         {said}: <span className="text-bad line-through decoration-1">{result.answer}</span>
       </p>
-      {judged === "pending" && <p className="animate-pulse text-sm text-muted">Checking your answer…</p>}
+      {judged === "pending" && <p className="text-sm text-muted">Checking your answer…</p>}
       {judged && judged !== "pending" && judged.why && <p className="text-sm text-muted">{italics(judged.why)}</p>}
     </div>
   );
